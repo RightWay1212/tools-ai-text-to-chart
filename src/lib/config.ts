@@ -17,6 +17,10 @@ export type AppConfig = {
 
 const EFFORTS: readonly Effort[] = ['low', 'medium', 'high']
 
+// 速率限制與每日花費上限的時間窗（ROADMAP 7b）。每日以 UTC 計算，與 docs/config.md 一致。
+export const HOUR_MS = 60 * 60 * 1000
+export const DAY_MS = 24 * HOUR_MS
+
 function parseNumber(
   raw: string | undefined,
   fallback: number,
