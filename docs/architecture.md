@@ -74,3 +74,4 @@
 - 依賴以 `package.json` 的版本範圍安裝，CI 的 Docker 環境沒有使用 `package-lock.json` 鎖版。
 - 第 3 步的預覽是自畫的 SVG，與第 4 步的 Recharts 不完全一致（ROADMAP 第 15 項）。
 - 沒有部署設定（ROADMAP 第 14 項）。
+- PR 沒有自動 CI，只有合併到 `main` 後跑 Docker 離線檢查；開發者的 PR 要在本機自行跑測試、型別與建置。

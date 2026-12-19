@@ -1,15 +1,15 @@
 # 開發流程
 
-一人維護。大部分功能由 GitHub Actions 上的 Claude 依 Issue 自動實作，維護者負責決定方向、合併與維護者專屬的變更。流程沿用 ai-auto-dev-dashboard，兩邊各自維護，不會自動同步。
+團隊以 Issue 驅動開發。功能可以由開發者實作，也可以交給 GitHub Actions 上的 AI 開發代理（Claude）自動實作；兩者都要經規格、PR 審查與產品負責人合併。角色與 PR 規則見 [CONTRIBUTING.md](../CONTRIBUTING.md)。流程沿用 ai-auto-dev-dashboard，兩邊各自維護，不會自動同步。
 
-## 一張 Issue 的流程
+## 一張 Issue 的流程（AI 實作）
 
 1. **開 Issue**：依 [ROADMAP](../ROADMAP.md) 順序，一次只開一張。開 Issue 會觸發 Claude 回覆可行性、預估大小與待確認問題。
-2. **討論**：在 Issue 留言，Claude 會回覆。產品方向、成本、安全或不可逆的問題由維護者決定；技術細節由 Claude 用預設值。
-3. **`/spec`**：維護者單獨留言 `/spec`，產生規格 PR（`ai/spec-N`，新增 `docs/specs/N.md`，格式依 [SPEC.md](SPEC.md)）。
+2. **討論**：在 Issue 留言，Claude 會回覆。產品方向、成本、安全或不可逆的問題由產品負責人決定；技術細節由 Claude 用預設值。
+3. **`/spec`**：產品負責人單獨留言 `/spec`，產生規格 PR（`ai/spec-N`，新增 `docs/specs/N.md`，格式依 [SPEC.md](SPEC.md)）。
 4. **合併規格 PR**：合併後自動開始實作，產生實作 PR（`ai/code-N`）。
 5. **檢查**：實作 PR 發布前會跑離線檢查（測試、型別、建置）與獨立審查，最多修正三輪。PR 內文會寫明結果。
-6. **合併實作 PR**：自動關閉 Issue。
+6. **審查與合併實作 PR**：審查者確認後由產品負責人合併，自動關閉 Issue。
 
 可用的留言指令：
 
@@ -20,7 +20,11 @@
 | `/review` | 實作 PR | 重新審查 |
 | `/fix` | 實作 PR | 依審查意見修正 |
 
-只有 `DEV_OWNER` 的留言會觸發指令。
+只有 `DEV_OWNER`（產品負責人）的留言會觸發指令，其他成員的留言只參與討論。
+
+## 開發者實作
+
+開發者認領 Issue 時，同樣先讓規格合併（可留言 `/spec` 由 AI 產生草稿再修改，或自行開規格 PR），再從 `feat/<issue>-<簡述>` 分支開實作 PR，依 [CONTRIBUTING.md](../CONTRIBUTING.md) 的檢查清單審查後合併。開發者正在處理的 Issue 不要留言 `/build`，以免 AI 同時實作。
 
 ## 自動提案
 
@@ -44,7 +48,7 @@ Actions 變數 `AUTO_PLAN` 為 `true` 時，每關閉一張 Issue 就依 ROADMAP
 
 | 名稱 | 類型 | 值 |
 |---|---|---|
-| `DEV_OWNER` | 變數 | 維護者的 GitHub 帳號 |
+| `DEV_OWNER` | 變數 | 產品負責人的 GitHub 帳號 |
 | `AUTO_PLAN` | 變數 | `true` 或 `false` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Secret | 由維護者在 GitHub 設定，不貼在任何地方 |
 

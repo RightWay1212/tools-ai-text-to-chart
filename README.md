@@ -2,7 +2,7 @@
 
 貼上一段含有數據的中文文字，轉成可編輯、可下載的圖表。
 
-**狀態：開發中（0.1.0，MVP 完成，使用示範資料）**。真實 AI 分析已開始準備（ROADMAP 第 7 項），目前暫停。私有倉庫，一人維護。
+**狀態：開發中（0.1.0，MVP 完成，使用示範資料）**。真實 AI 分析已開始準備（ROADMAP 第 7 項），目前暫停。私有倉庫。
 
 ## 功能（0.1.0）
 
@@ -55,8 +55,13 @@ docs/             產品以外的所有文件，見下表
 | [docs/config.md](docs/config.md) | 伺服器設定與真實 AI 的規則 |
 | [docs/specs/](docs/specs/README.md) | 每張 Issue 的規格 |
 | [docs/design/](docs/design/README.md) | 視覺參考與原型說明 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 團隊角色、分支、提交與 PR 規則 |
 | [SECURITY.md](SECURITY.md) | 安全規則與金鑰處理 |
 | [CLAUDE.md](CLAUDE.md)、[AGENTS.md](AGENTS.md) | 給 AI 開發與審查的規則 |
+
+## 參與開發
+
+先讀 [CONTRIBUTING.md](CONTRIBUTING.md)。功能依 ROADMAP 開 Issue，規格合併後實作，所有變更經 PR 審查後合併。
 
 ## 授權
 
