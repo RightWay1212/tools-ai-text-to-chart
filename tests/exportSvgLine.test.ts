@@ -168,18 +168,20 @@ describe('buildSvg 折線圖（line）', () => {
     }
   })
 
-  it('分派：bar、hbar、line、area 輸出互不相同，省略等同 bar，pie 退回長條圖', () => {
+  it('分派：bar、hbar、line、area、pie、donut 輸出互不相同，省略等同 bar', () => {
     const base = { colors, style: 'flat' as const }
     const omitted = buildSvg('t', '', rows4, base)
     const bar = buildSvg('t', '', rows4, { ...base, chartType: 'bar' })
     const hbar = buildSvg('t', '', rows4, { ...base, chartType: 'hbar' })
     const l = buildSvg('t', '', rows4, line)
     const a = buildSvg('t', '', rows4, area)
+    const p = buildSvg('t', '', rows4, { ...base, chartType: 'pie' })
+    const d = buildSvg('t', '', rows4, { ...base, chartType: 'donut' })
     expect(bar).toBe(omitted)
-    expect(buildSvg('t', '', rows4, { ...base, chartType: 'pie' })).toBe(omitted)
-    expect(new Set([bar, hbar, l, a]).size).toBe(4)
+    expect(new Set([bar, hbar, l, a, p, d]).size).toBe(6)
     expect(bar).toContain('class="bar"')
     expect(l).not.toContain('class="bar"')
+    expect(p).not.toContain('class="bar"')
   })
 
   it('不含外部資源', () => {

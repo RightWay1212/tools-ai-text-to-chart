@@ -1,6 +1,7 @@
 import { formatStat } from './stats'
 import { buildHbarSvg } from './exportSvgHbar'
 import { buildLineSvg } from './exportSvgLine'
+import { buildPieSvg } from './exportSvgPie'
 import {
   AXIS_COLOR,
   BG_COLOR,
@@ -28,11 +29,14 @@ import {
 
 export type { SvgOptions, SvgRow }
 
-// chartType 為 'hbar' 輸出橫條圖，'line' 與 'area' 輸出折線與面積；其他（含省略與圓餅、環圈）維持原本的長條圖。
+// chartType 為 'hbar' 輸出橫條圖，'line' 與 'area' 輸出折線與面積，'pie' 與 'donut' 輸出圓餅與環圈；其他（含省略）維持原本的長條圖。
 export function buildSvg(title: string, unit: string, rows: SvgRow[], options: SvgOptions): string {
   if (options.chartType === 'hbar') return buildHbarSvg(title, unit, rows, options)
   if (options.chartType === 'line' || options.chartType === 'area') {
     return buildLineSvg(title, unit, rows, options)
+  }
+  if (options.chartType === 'pie' || options.chartType === 'donut') {
+    return buildPieSvg(title, unit, rows, options)
   }
 
   const colors = options.colors.length > 0 ? options.colors : [FALLBACK_COLOR]

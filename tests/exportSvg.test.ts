@@ -154,9 +154,15 @@ describe('buildSvg 長條圖回歸（搬移共用函式後輸出不變）', () =
     expect(b).toBe(a)
     expect(h).not.toBe(a)
   })
-  it('其他尚未支援匯出的類型（圓餅）維持長條圖輸出；折線與面積不同', () => {
+  it('圓餅與環圈輸出圓餅類；折線與面積不同；五種輸出互不相同', () => {
     const a = buildSvg('t', '', rows, flat)
-    expect(buildSvg('t', '', rows, { ...flat, chartType: 'pie' })).toBe(a)
+    const p = buildSvg('t', '', rows, { ...flat, chartType: 'pie' })
+    const d = buildSvg('t', '', rows, { ...flat, chartType: 'donut' })
+    expect(p).toContain('class="slice"')
+    expect(p).not.toContain('class="bar"')
+    expect(d).toContain('class="slice"')
+    expect(p).not.toBe(a)
+    expect(d).not.toBe(p)
     expect(buildSvg('t', '', rows, { ...flat, chartType: 'line' })).not.toBe(a)
     expect(buildSvg('t', '', rows, { ...flat, chartType: 'area' })).not.toBe(a)
   })
