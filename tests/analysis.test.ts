@@ -32,6 +32,15 @@ describe('analyzeText', () => {
       ['line', 'area'],
     ])
   })
+
+  it('sets units per segment: 人, %, 次', async () => {
+    const r = await analyzeText('')
+    expect(r.segments.map(s => s.suggestions.map(x => x.unit))).toEqual([
+      ['人', '人', '人'],
+      ['%', '%'],
+      ['次', '次'],
+    ])
+  })
 })
 
 describe('validateAnalysisResult', () => {
@@ -115,5 +124,57 @@ describe('validateAnalysisResult', () => {
     for (const numbers of cases) {
       expect(validateAnalysisResult({ segments: [{ ...base, numbers }] }).ok).toBe(false)
     }
+  })
+})
+
+describe('validateAnalysisResult unit', () => {
+  const path = 'segments[0].suggestions[0].unit'
+  const setUnit = (r: Awaited<ReturnType<typeof demo>>, v: unknown) => {
+    ;(r.segments[0].suggestions[0] as unknown as Record<string, unknown>).unit = v
+  }
+
+  it('accepts omitted unit', async () => {
+    const r = await demo()
+    delete (r.segments[0].suggestions[0] as unknown as Record<string, unknown>).unit
+    expect(validateAnalysisResult(r).ok).toBe(true)
+  })
+
+  it('accepts a string unit and an empty unit', async () => {
+    for (const u of ['%', '']) {
+      const r = await demo()
+      setUnit(r, u)
+      expect(validateAnalysisResult(r).ok).toBe(true)
+    }
+  })
+
+  it('rejects non-string units with the field path', async () => {
+    for (const bad of [5, null, {}]) {
+      const r = await demo()
+      setUnit(r, bad)
+      expect(errorsOf(r).join()).toContain(path)
+    }
+  })
+
+  it('rejects units longer than 10 chars', async () => {
+    const r = await demo()
+    setUnit(r, 'a'.repeat(11))
+    const msg = errorsOf(r).join()
+    expect(msg).toContain('.unit')
+    expect(msg).toContain('不可超過 10 個字')
+  })
+
+  it('counts units by code point', async () => {
+    const r = await demo()
+    setUnit(r, '😀'.repeat(10))
+    expect(validateAnalysisResult(r).ok).toBe(true)
+  })
+
+  it('reports unit errors together with other errors', async () => {
+    const r = await demo()
+    setUnit(r, 5)
+    r.segments[0].suggestions[0].title = ' '
+    const msg = errorsOf(r).join()
+    expect(msg).toContain(path)
+    expect(msg).toContain('segments[0].suggestions[0].title')
   })
 })

@@ -1,4 +1,5 @@
 import { CHART_TYPES, type ChartType } from '@/lib/catalog'
+import { countChars } from '@/lib/text'
 
 // 分析結果的資料格式。之後真實 AI 與繪圖共用此契約。
 // 標記範圍 start/end 的單位是 JS 字串索引（UTF-16 code unit），範圍為 [start, end)，
@@ -12,6 +13,7 @@ export type Suggestion = {
   chartType: ChartType
   reason: string
   data: DataPoint[]
+  unit?: string // 選填；空字串視為無單位；最多 10 個字（code point）
 }
 export type Segment = {
   id: string
@@ -24,6 +26,8 @@ export type AnalysisResult = { segments: Segment[] }
 export type ValidationResult =
   | { ok: true; value: AnalysisResult }
   | { ok: false; errors: string[] }
+
+const UNIT_LIMIT = 10
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -103,6 +107,14 @@ function checkSuggestion(s: unknown, path: string, ids: Set<string>, errors: str
   checkString(s.reason, path + '.reason', errors)
   if (typeof s.chartType !== 'string' || !CHART_TYPES.some(t => t.id === s.chartType)) {
     errors.push(path + '.chartType: 不是已知的圖表類型')
+  }
+  // unit 為選填；必須在 data 的提前 return 之前檢查，才能與其他錯誤一併回報。
+  if (s.unit !== undefined) {
+    if (typeof s.unit !== 'string') {
+      errors.push(path + '.unit: 必須是字串')
+    } else if (countChars(s.unit) > UNIT_LIMIT) {
+      errors.push(path + '.unit: 不可超過 ' + UNIT_LIMIT + ' 個字')
+    }
   }
   if (!Array.isArray(s.data) || s.data.length === 0) {
     errors.push(path + '.data: 必須是非空陣列')
@@ -197,9 +209,9 @@ function buildDemo(): AnalysisResult {
           { mark: '學校適應 1,120 人' }, '。',
         ],
         [
-          { id: 'sug-1-1', title: '各主題參與人數統計', chartType: 'bar', reason: '直覺比較四主題人數落差', data: copy(people) },
-          { id: 'sug-1-2', title: '各主題參與人數佔比', chartType: 'pie', reason: '呈現總參與人次比例分配', data: copy(people) },
-          { id: 'sug-1-3', title: '主題熱度排行榜', chartType: 'hbar', reason: '依人數高低由上而下排序', data: copy(people) },
+          { id: 'sug-1-1', title: '各主題參與人數統計', chartType: 'bar', reason: '直覺比較四主題人數落差', data: copy(people), unit: '人' },
+          { id: 'sug-1-2', title: '各主題參與人數佔比', chartType: 'pie', reason: '呈現總參與人次比例分配', data: copy(people), unit: '人' },
+          { id: 'sug-1-3', title: '主題熱度排行榜', chartType: 'hbar', reason: '依人數高低由上而下排序', data: copy(people), unit: '人' },
         ],
       ),
       buildSegment(
@@ -211,8 +223,8 @@ function buildDemo(): AnalysisResult {
           '、學校適應 ', { mark: '91%' }, '。',
         ],
         [
-          { id: 'sug-2-1', title: '各主題完成率對比', chartType: 'hbar', reason: '突顯 78% 至 91% 達成率差距', data: copy(rates) },
-          { id: 'sug-2-2', title: '能力維度雷達分布', chartType: 'radar', reason: '檢視四項情緒能力均衡度', data: copy(rates) },
+          { id: 'sug-2-1', title: '各主題完成率對比', chartType: 'hbar', reason: '突顯 78% 至 91% 達成率差距', data: copy(rates), unit: '%' },
+          { id: 'sug-2-2', title: '能力維度雷達分布', chartType: 'radar', reason: '檢視四項情緒能力均衡度', data: copy(rates), unit: '%' },
         ],
       ),
       buildSegment(
@@ -225,8 +237,8 @@ function buildDemo(): AnalysisResult {
           { mark: '6,850 次' }, '。',
         ],
         [
-          { id: 'sug-3-1', title: '季度互動成長趨勢', chartType: 'line', reason: '清晰呈現四季持續攀升曲線', data: copy(visits) },
-          { id: 'sug-3-2', title: '累計互動量成長', chartType: 'area', reason: '強調互動總量累積規模', data: copy(visits) },
+          { id: 'sug-3-1', title: '季度互動成長趨勢', chartType: 'line', reason: '清晰呈現四季持續攀升曲線', data: copy(visits), unit: '次' },
+          { id: 'sug-3-2', title: '累計互動量成長', chartType: 'area', reason: '強調互動總量累積規模', data: copy(visits), unit: '次' },
         ],
       ),
     ],
