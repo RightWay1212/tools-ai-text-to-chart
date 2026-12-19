@@ -5,6 +5,7 @@ import ResultChart from '@/components/ResultChart'
 import RowsEditor from '@/components/RowsEditor'
 import { PALETTES, chartLabel } from '@/lib/catalog'
 import { resultChartKind, showExportNote, showFallbackNote } from '@/lib/chartSupport'
+import { pieData } from '@/lib/pieData'
 import type { Suggestion } from '@/lib/analysis'
 import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
@@ -64,9 +65,13 @@ export default function ResultStep(props: {
   }
   const data = rows.map(({ label, value }) => ({ label, value }))
   const stats = chartStats(data)
-  // 尚未支援的類型（圓餅、環圈等）以長條圖顯示。
+  // 尚未支援的類型（雷達、散佈等）以長條圖顯示。
   const kind = resultChartKind(settings.chartType) ?? 'bar'
   const ariaLabel = `${chartLabel(kind)}，配色：${palette.label}，標題：${title}`
+  // 圓餅與環圈只畫正值；其餘類型照原資料。
+  const isPie = kind === 'pie' || kind === 'donut'
+  const pie = isPie ? pieData(data) : null
+  const chartData = pie ? pie.slices : data
 
   // CSV、SVG、PNG 共用；錯誤訊息一致，成功則清除。
   const triggerDownload = (blob: Blob, filename: string) => {
@@ -247,16 +252,30 @@ export default function ResultStep(props: {
             {unit !== '' && (
               <p className='break-words text-label-sm text-light-on-surface-variant'>單位：{unit}</p>
             )}
-            <div role='img' aria-label={ariaLabel} className='h-72 w-full min-w-0'>
-              <ResultChart
-                kind={kind}
-                data={data}
-                unit={unit}
-                colors={colors}
-                style={settings.style}
-                uid={uid}
-              />
-            </div>
+            {pie !== null && pie.skipped > 0 && (
+              <p className='text-label-sm text-light-on-surface-variant'>
+                有 {pie.skipped} 列為 0 或負值，未顯示於圖表
+              </p>
+            )}
+            {chartData.length > 0 ? (
+              <div role='img' aria-label={ariaLabel} className='h-72 w-full min-w-0'>
+                <ResultChart
+                  kind={kind}
+                  data={chartData}
+                  unit={unit}
+                  colors={colors}
+                  style={settings.style}
+                  uid={uid}
+                />
+              </div>
+            ) : (
+              <p
+                role='status'
+                className='rounded-md bg-light-surface-container-low px-gutter-md py-gutter-lg text-center text-label-lg text-light-on-surface-variant'
+              >
+                沒有可顯示的數據
+              </p>
+            )}
             <ul className='sr-only'>
               {data.map((d, i) => (
                 <li key={i}>
