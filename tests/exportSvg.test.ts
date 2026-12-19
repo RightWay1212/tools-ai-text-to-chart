@@ -89,13 +89,19 @@ describe('buildSvg', () => {
     const f = buildSvg('t', '', rows, flat)
     expect(f).toContain('fill="#111111"')
     expect(f).not.toContain('fill="none"')
+    expect(f).not.toContain('<defs')
     const o = buildSvg('t', '', rows, { colors, style: 'outline' })
     expect(o).toContain('fill="none"')
     expect(o).toContain('stroke="#111111"')
+    expect(o).not.toContain('<defs')
+    // 長條圖漸層：每列一個 linearGradient，rect 以 url(#id) 填色（由上到下）
     const g = buildSvg('t', '', rows, { colors, style: 'gradient' })
-    expect(g).toContain('fill="#111111"')
-    expect(g).not.toContain('<defs')
-    expect(g).not.toContain('url(')
+    expect(g).toContain('<defs>')
+    expect(g).toContain('<linearGradient id="svg-grad-0" x1="0" y1="0" x2="0" y2="1">')
+    expect(g).toContain('stop-color="#111111"')
+    expect(g).toContain('<rect class="bar"')
+    expect(g).toContain('fill="url(#svg-grad-0)"')
+    expect(wellFormed(g)).toBe(true)
   })
 
   it('配色循環', () => {
@@ -269,7 +275,7 @@ describe('buildSvg 橫條圖（hbar）', () => {
     expect(svg).not.toContain('NaN')
   })
 
-  it('風格：outline 為空心，flat 與 gradient 為單色，空配色用備用色', () => {
+  it('風格：outline 為空心，flat 為單色，gradient 為漸層，空配色用備用色', () => {
     const rows = [{ label: 'a', value: 1 }]
     const o = buildSvg('t', '', rows, { colors, style: 'outline', chartType: 'hbar' })
     expect(o).toContain('fill="none"')
@@ -278,9 +284,13 @@ describe('buildSvg 橫條圖（hbar）', () => {
     expect(f).toContain('<rect class="bar"')
     expect(f).toContain('fill="#111111"')
     expect(f).not.toContain('fill="none"')
+    expect(f).not.toContain('url(')
+    // 橫條圖漸層：由左到右
     const g = buildSvg('t', '', rows, { colors, style: 'gradient', chartType: 'hbar' })
-    expect(g).toContain('fill="#111111"')
-    expect(g).not.toContain('url(')
+    expect(g).toContain('<linearGradient id="svg-grad-0" x1="0" y1="0" x2="1" y2="0">')
+    expect(g).toContain('stop-color="#111111"')
+    expect(g).toContain('fill="url(#svg-grad-0)"')
+    expect(wellFormed(g)).toBe(true)
     const e = buildSvg('t', '', rows, { colors: [], style: 'flat', chartType: 'hbar' })
     expect(e).toContain('fill="#0EA5E9"')
   })

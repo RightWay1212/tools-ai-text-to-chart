@@ -15,10 +15,12 @@ import {
   TITLE_MAX_CHARS,
   UNIT_MAX_CHARS,
   W,
+  barGradientDefs,
   clean,
   esc,
   finite,
   fmt,
+  gradientId,
   truncate,
   type SvgOptions,
   type SvgRow,
@@ -49,6 +51,10 @@ export function buildHbarSvg(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" font-family="${FONT}">`,
   )
   parts.push(`<title>${esc(truncate(title, TITLE_MAX_CHARS))}</title>`)
+  if (options.style === 'gradient') {
+    const defs = barGradientDefs(rows.length, colors, options.idPrefix, true)
+    if (defs !== '') parts.push(defs)
+  }
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${BG_COLOR}"/>`)
   parts.push(
     `<text x="${PLOT_LEFT}" y="32" font-size="20" font-weight="600" fill="${TITLE_COLOR}">${esc(truncate(title, TITLE_MAX_CHARS))}</text>`,
@@ -71,7 +77,9 @@ export function buildHbarSvg(
     const paint =
       options.style === 'outline'
         ? `fill="none" stroke="${color}" stroke-width="2"`
-        : `fill="${color}"` // flat 與 gradient（退化為單色）
+        : options.style === 'gradient'
+          ? `fill="url(#${gradientId(options.idPrefix, i)})"`
+          : `fill="${color}"`
     parts.push(
       `<rect class="bar" x="${BAR_X}" y="${fmt(y)}" width="${fmt(w)}" height="${fmt(barH)}" rx="4" ${paint}/>`,
     )
