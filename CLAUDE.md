@@ -13,7 +13,7 @@
 
 ## 程式與測試
 
-- 技術棧固定：Next.js App Router、TypeScript、Tailwind CSS v4、Recharts、Vitest。不新增依賴；需要時在規格寫明，交給維護者另開 PR。
+- 技術棧固定：Next.js App Router、TypeScript、Tailwind CSS v4、Recharts、Vitest、@anthropic-ai/sdk（只在伺服器端）。不新增依賴；需要時在規格寫明，交給維護者另開 PR。
 - 測試一律放在 tests/*.test.ts（vitest.config.ts 只執行這裡）。放在其他位置的測試不會被執行。
 - 共用邏輯放 src/lib 的純函式並寫測試；畫面放 src/app 與 src/components。
 
@@ -22,4 +22,5 @@
 - 介面以 docs/design/prototype.html 為視覺參考，先讀 docs/design/README.md：原型裡的假功能不算需求。
 - 顏色、間距與字級使用 src/app/globals.css 的設計參數，不另寫色碼。圖示用內嵌 SVG，不載入 CDN。
 - 使用者輸入一律當純文字，不得用 innerHTML 或 dangerouslySetInnerHTML 插入。
-- MVP 全部使用假資料，畫面要標示「示範資料」。不呼叫外部服務。
+- MVP 全部使用假資料，畫面要標示「示範資料」。
+- 真實 AI 分析依 docs/config.md：設定集中在 src/lib/config.ts；`@anthropic-ai/sdk` 只在伺服器端使用；沒有金鑰、超過每日花費或被限流時回到示範模式並標示原因；AI 回傳先通過 validateAnalysisResult。測試一律模擬 SDK，不得真的呼叫 API。

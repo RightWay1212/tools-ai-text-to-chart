@@ -278,7 +278,7 @@ def main(e, event):
         body = f'Refs #{n}\n\n合併後啟動實作。'
     else:
         task = ('只依已合併規格實作最小功能及測試。自行檢查正確性與安全性後輸出完整檔案。'
-                '只允許 src/ tests/ public/ docs/ 下的非隱藏檔案，或根目錄 README.md。沿用 Next.js App Router、TypeScript、Tailwind CSS v4（設計參數在 src/app/globals.css）、Recharts、Vitest，介面以 docs/design/prototype.html 為視覺參考但不照搬其假功能，測試為 tests/*.test.ts，不新增依賴。只做本 Issue 範圍，其餘功能留給其他 Issue。' + SMALL + ''
+                '只允許 src/ tests/ public/ docs/ 下的非隱藏檔案，或根目錄 README.md。沿用 Next.js App Router、TypeScript、Tailwind CSS v4（設計參數在 src/app/globals.css）、Recharts、Vitest、@anthropic-ai/sdk（只在伺服器端，設定依 docs/config.md，測試一律模擬），介面以 docs/design/prototype.html 為視覺參考但不照搬其假功能，測試為 tests/*.test.ts，不新增依賴。只做本 Issue 範圍，其餘功能留給其他 Issue。' + SMALL + ''
                 '回傳 {"files":{"相對路徑":"完整內容"},"review":"自審結果、風險與測試指令"}。')
         result = ask(task,path.read_text())
         files = result['files']
