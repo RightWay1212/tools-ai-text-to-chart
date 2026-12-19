@@ -105,9 +105,12 @@ export default function ResultStep(props: {
     )
   const onDownloadSvg = () =>
     triggerDownload(
-      new Blob([buildSvg(title, unit, data, { colors, style: settings.style })], {
-        type: 'image/svg+xml;charset=utf-8',
-      }),
+      new Blob(
+        [buildSvg(title, unit, data, { colors, style: settings.style, chartType: settings.chartType })],
+        {
+          type: 'image/svg+xml;charset=utf-8',
+        },
+      ),
       svgFilename(title),
     )
   const onDownloadPng = async () => {
@@ -118,7 +121,11 @@ export default function ResultStep(props: {
     }
     setPngBusy(true)
     try {
-      const svg = buildSvg(title, unit, data, { colors, style: settings.style })
+      const svg = buildSvg(title, unit, data, {
+        colors,
+        style: settings.style,
+        chartType: settings.chartType,
+      })
       const blob = await svgToPngBlob(svg, 640, 400, PNG_SCALE)
       triggerDownload(blob, pngFilename(title))
     } catch (e) {
@@ -150,7 +157,7 @@ export default function ResultStep(props: {
       // 注意：svgToPngBlob 與 copyPngToClipboard 之間不得有 await，
       // 讓 clipboard.write 留在使用者手勢的同步堆疊內（Safari 需求）。
       const blobPromise = svgToPngBlob(
-        buildSvg(title, unit, data, { colors, style: settings.style }),
+        buildSvg(title, unit, data, { colors, style: settings.style, chartType: settings.chartType }),
         640,
         400,
         PNG_SCALE,

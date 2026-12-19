@@ -1,65 +1,36 @@
 import { formatStat } from './stats'
+import { buildHbarSvg } from './exportSvgHbar'
+import {
+  AXIS_COLOR,
+  BG_COLOR,
+  FALLBACK_COLOR,
+  FONT,
+  H,
+  LABEL_MAX,
+  PLOT_BOTTOM,
+  PLOT_LEFT,
+  PLOT_RIGHT,
+  PLOT_TOP,
+  TEXT_COLOR,
+  TITLE_COLOR,
+  TITLE_MAX_CHARS,
+  UNIT_MAX_CHARS,
+  W,
+  clean,
+  esc,
+  finite,
+  fmt,
+  truncate,
+  type SvgOptions,
+  type SvgRow,
+} from './svgCommon'
 
-export type SvgRow = { label: string; value: number }
-export type SvgOptions = {
-  colors: readonly string[]
-  style: 'flat' | 'outline' | 'gradient'
-}
+export type { SvgOptions, SvgRow }
 
-// 獨立 SVG 無法使用 CSS 變數，以下色值對應 src/app/globals.css 的設計參數，調整參數時需同步修改。
-const AXIS_COLOR = '#BAE6FD' // --color-light-outline-variant
-const TEXT_COLOR = '#334155' // --color-light-on-surface-variant
-const TITLE_COLOR = '#0F172A' // --color-light-on-surface
-const BG_COLOR = '#FFFFFF' // --color-light-surface
-const FALLBACK_COLOR = '#0EA5E9'
-// 對應 --font-body 的系統字型堆疊，不載入外部字型。
-const FONT = 'system-ui, -apple-system, Segoe UI, Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif'
-
-const W = 640
-const H = 400
-const PLOT_LEFT = 48
-const PLOT_RIGHT = 616
-const PLOT_TOP = 88
-const PLOT_BOTTOM = 336
-const LABEL_MAX = 8
-const TITLE_MAX_CHARS = 40
-const UNIT_MAX_CHARS = 20
-
-// 所有使用者文字（含屬性值）都經過此函式，一律當純文字。
-function esc(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;')
-}
-
-// 控制字元在 XML 中不合法，換成空白。
-function clean(s: string): string {
-  return Array.from(s)
-    .map(ch => {
-      const c = ch.codePointAt(0) ?? 0
-      return c < 0x20 || c === 0x7f || c === 0xfffe || c === 0xffff ? ' ' : ch
-    })
-    .join('')
-}
-
-// 依字元（code point）截斷，發生在跳脫之前。
-function truncate(s: string, max: number): string {
-  const chars = Array.from(clean(s))
-  return chars.length > max ? chars.slice(0, max).join('') + '…' : chars.join('')
-}
-
-function finite(n: number): number {
-  return Number.isFinite(n) ? n : 0
-}
-
-function fmt(n: number): string {
-  return String(Math.round(n * 100) / 100)
-}
-
+// chartType 為 'hbar' 時輸出橫條圖；其他（含省略）維持原本的長條圖。
 export function buildSvg(title: string, unit: string, rows: SvgRow[], options: SvgOptions): string {
+  if (options.chartType === 'hbar') return buildHbarSvg(title, unit, rows, options)
+
   const colors = options.colors.length > 0 ? options.colors : [FALLBACK_COLOR]
   const values = rows.map(r => finite(r.value))
   const max = values.reduce((m, v) => Math.max(m, v), 0)
