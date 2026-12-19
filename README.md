@@ -12,7 +12,9 @@
 
 負責人在 Issue 留言討論，單獨留言 /spec 產生規格 PR。由負責人合併規格後自動開發，/build 可重試。實作發布前執行檢查和獨立審查，最多修正三輪。PR 支援 /review 和 /fix，最終由人合併。只允許生成 src、tests、public、docs 下的一般檔案與 README.md，禁止自動修改工作流程、規格及套件清單。需要新套件或改流程時，由維護者另開 PR。
 
-一次只開一張 Issue，依 ROADMAP 順序。開 Issue 會觸發 Claude 回覆，同時開多張會一起消耗額度；有開放的 Issue 或 PR 時不會自主提案。
+一次只開一張 Issue，依 ROADMAP 順序。開 Issue 會觸發 Claude 回覆，同時開多張會一起消耗額度。
+
+AUTO_PLAN 設為 true 時，每關閉一張 Issue（實作 PR 合併會自動關閉）就依 ROADMAP 開下一張，並直接回覆規劃；仍需負責人留言 /spec 與合併兩次 PR。有開放的 Issue 或 PR、輪到〔需維護者〕項目或 ROADMAP 完成時不提案。沒有定時排程，可在 Actions → Development → Run workflow 手動觸發。每次變更限制在約 8 個檔案、400 行，程式上限 15 個檔案，避免逾時中斷。
 
 ## 測試
 
