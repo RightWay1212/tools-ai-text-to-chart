@@ -1,12 +1,14 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import RowsEditor from '@/components/RowsEditor'
 import { PALETTES, chartLabel } from '@/lib/catalog'
 import type { Suggestion } from '@/lib/analysis'
 import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
 import { TITLE_MAX, UNIT_MAX, clampChars, normalizeTitle, normalizeUnit } from '@/lib/edit'
+import { toEditRows } from '@/lib/rows'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -34,7 +36,13 @@ export default function ResultStep(props: {
   const unit = normalizeUnit(unitInput)
   const palette = PALETTES.find(p => p.id === settings.palette) ?? PALETTES[0]
   const colors = palette.colors
-  const data = suggestion.data.filter(d => Number.isFinite(d.value))
+  const [rows, setRows] = useState(() => toEditRows(suggestion.data))
+  const idCounter = useRef(rows.length)
+  const nextId = () => {
+    idCounter.current += 1
+    return idCounter.current
+  }
+  const data = rows.map(({ label, value }) => ({ label, value }))
   const stats = chartStats(data)
   const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${title}`
 
@@ -96,6 +104,8 @@ export default function ResultStep(props: {
           />
         </div>
       </section>
+
+      <RowsEditor rows={rows} onChange={setRows} nextId={nextId} />
 
       {stats ? (
         <>
