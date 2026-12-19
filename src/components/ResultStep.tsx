@@ -1,9 +1,10 @@
 'use client'
 
 import { useId, useRef, useState } from 'react'
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import ResultChart from '@/components/ResultChart'
 import RowsEditor from '@/components/RowsEditor'
 import { PALETTES, chartLabel } from '@/lib/catalog'
+import { resultChartKind, showExportNote, showFallbackNote } from '@/lib/chartSupport'
 import type { Suggestion } from '@/lib/analysis'
 import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
@@ -23,9 +24,6 @@ const secondaryBtn =
 const inputCls =
   'w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm text-light-on-surface ' +
   focusRing
-
-const AXIS_COLOR = 'var(--color-light-outline-variant)'
-const TEXT_COLOR = 'var(--color-light-on-surface-variant)'
 
 // 每個欄位都先確認全域物件存在，避免在非瀏覽器環境丟出例外。
 const readEnv = (): ClipboardEnv => ({
@@ -66,7 +64,9 @@ export default function ResultStep(props: {
   }
   const data = rows.map(({ label, value }) => ({ label, value }))
   const stats = chartStats(data)
-  const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${title}`
+  // 尚未支援的類型（圓餅、環圈等）以長條圖顯示。
+  const kind = resultChartKind(settings.chartType) ?? 'bar'
+  const ariaLabel = `${chartLabel(kind)}，配色：${palette.label}，標題：${title}`
 
   // CSV、SVG、PNG 共用；錯誤訊息一致，成功則清除。
   const triggerDownload = (blob: Blob, filename: string) => {
@@ -172,15 +172,6 @@ export default function ResultStep(props: {
     }
   }
 
-  const fillFor = (i: number): string => {
-    const k = i % colors.length
-    if (settings.style === 'flat') return colors[k]
-    if (settings.style === 'outline') return 'none'
-    return `url(#${uid}-g${k})`
-  }
-  const strokeFor = (i: number): string | undefined =>
-    settings.style === 'outline' ? colors[i % colors.length] : undefined
-
   const cards: Array<{ label: string; value: string }> = stats
     ? [
         { label: '最高值', value: formatStat(stats.max) + unit },
@@ -248,7 +239,7 @@ export default function ResultStep(props: {
           </section>
 
           <section className='grad-border-white flex min-w-0 flex-col gap-gutter-md rounded-xl p-gutter-md sm:p-gutter-xl'>
-            {settings.chartType !== 'bar' && (
+            {showFallbackNote(settings.chartType) && (
               <p className='text-label-sm text-light-on-surface-variant'>
                 其他圖表類型將於後續開放，目前以長條圖顯示
               </p>
@@ -257,34 +248,14 @@ export default function ResultStep(props: {
               <p className='break-words text-label-sm text-light-on-surface-variant'>單位：{unit}</p>
             )}
             <div role='img' aria-label={ariaLabel} className='h-72 w-full min-w-0'>
-              <ResponsiveContainer width='100%' height='100%'>
-                <BarChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
-                  <defs>
-                    {colors.map((c, k) => (
-                      <linearGradient key={k} id={`${uid}-g${k}`} x1='0' y1='0' x2='0' y2='1'>
-                        <stop offset='0' stopColor={c} />
-                        <stop offset='1' stopColor={colors[(k + 2) % colors.length]} />
-                      </linearGradient>
-                    ))}
-                  </defs>
-                  <XAxis
-                    dataKey='label'
-                    stroke={AXIS_COLOR}
-                    tick={{ fill: TEXT_COLOR, fontSize: 12 }}
-                  />
-                  <YAxis
-                    stroke={AXIS_COLOR}
-                    tick={{ fill: TEXT_COLOR, fontSize: 12 }}
-                    tickFormatter={(v: number) => formatStat(v)}
-                  />
-                  <Tooltip formatter={v => formatStat(Number(v)) + unit} />
-                  <Bar dataKey='value' radius={[4, 4, 0, 0]} strokeWidth={2}>
-                    {data.map((_, i) => (
-                      <Cell key={i} fill={fillFor(i)} stroke={strokeFor(i)} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <ResultChart
+                kind={kind}
+                data={data}
+                unit={unit}
+                colors={colors}
+                style={settings.style}
+                uid={uid}
+              />
             </div>
             <ul className='sr-only'>
               {data.map((d, i) => (
@@ -310,6 +281,11 @@ export default function ResultStep(props: {
           上一步
         </button>
         <div className='flex min-w-0 flex-wrap items-center gap-gutter-md'>
+          {data.length > 0 && showExportNote(settings.chartType) && (
+            <p className='min-w-0 break-words text-label-sm text-light-on-surface-variant'>
+              匯出目前為長條圖
+            </p>
+          )}
           {downloadError !== '' && (
             <p role='alert' className='min-w-0 break-words text-label-sm text-light-on-surface-variant'>
               {downloadError}
