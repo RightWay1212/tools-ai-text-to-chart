@@ -4,7 +4,7 @@ import { useId, useRef, useState } from 'react'
 import ResultChart from '@/components/ResultChart'
 import RowsEditor from '@/components/RowsEditor'
 import { PALETTES, chartLabel } from '@/lib/catalog'
-import { resultChartKind, showExportNote, showFallbackNote } from '@/lib/chartSupport'
+import { resultChartKind, showFallbackNote } from '@/lib/chartSupport'
 import { pieData } from '@/lib/pieData'
 import type { Suggestion } from '@/lib/analysis'
 import type { VisualSettings } from '@/lib/settings'
@@ -115,7 +115,8 @@ export default function ResultStep(props: {
     )
   const onDownloadPng = async () => {
     if (pngBusy) return
-    if (data.length === 0) {
+    // 圓餅與環圈以有效列（chartData）判斷空資料，與畫面的「沒有可顯示的數據」一致。
+    if (chartData.length === 0) {
       setDownloadError(pngErrorMessage('empty'))
       return
     }
@@ -146,7 +147,7 @@ export default function ResultStep(props: {
 
   const onCopyImage = async () => {
     if (copyBusy) return
-    if (data.length === 0) {
+    if (chartData.length === 0) {
       setCopyStatus({ kind: 'error', text: copyErrorMessage('empty') })
       return
     }
@@ -307,11 +308,6 @@ export default function ResultStep(props: {
           上一步
         </button>
         <div className='flex min-w-0 flex-wrap items-center gap-gutter-md'>
-          {data.length > 0 && showExportNote(settings.chartType) && (
-            <p className='min-w-0 break-words text-label-sm text-light-on-surface-variant'>
-              匯出目前為長條圖
-            </p>
-          )}
           {downloadError !== '' && (
             <p role='alert' className='min-w-0 break-words text-label-sm text-light-on-surface-variant'>
               {downloadError}
