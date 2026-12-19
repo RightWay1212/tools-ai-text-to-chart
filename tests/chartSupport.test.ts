@@ -30,14 +30,14 @@ describe('showFallbackNote', () => {
 })
 
 describe('showExportNote', () => {
-  it('長條圖與橫條圖為 false', () => {
-    expect(showExportNote('bar')).toBe(false)
-    expect(showExportNote('hbar')).toBe(false)
-  })
-  it('折線、面積、圓餅、環圈為 true', () => {
-    for (const t of ['line', 'area', 'pie', 'donut'] as const) {
-      expect(showExportNote(t)).toBe(true)
+  it('長條圖、橫條圖、折線、面積為 false', () => {
+    for (const t of ['bar', 'hbar', 'line', 'area'] as const) {
+      expect(showExportNote(t)).toBe(false)
     }
+  })
+  it('圓餅、環圈為 true', () => {
+    expect(showExportNote('pie')).toBe(true)
+    expect(showExportNote('donut')).toBe(true)
   })
   it('尚未支援類型為 false', () => {
     for (const t of UNSUPPORTED) expect(showExportNote(t)).toBe(false)
