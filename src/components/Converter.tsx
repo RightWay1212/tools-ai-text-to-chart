@@ -6,8 +6,10 @@ import { STEPS, chartLabel } from '@/lib/catalog'
 import { analyzeText, type AnalysisResult, type Segment, type Suggestion } from '@/lib/analysis'
 import { MAX_TEXT_LENGTH, SAMPLE_TEXT, canAnalyze, countChars } from '@/lib/text'
 import { defaultSettings, type VisualSettings } from '@/lib/settings'
+import { selectedSuggestions } from '@/lib/suggestions'
 import SettingsStep from '@/components/SettingsStep'
 import ResultStep from '@/components/ResultStep'
+import SuggestionSwitcher from '@/components/SuggestionSwitcher'
 
 type StepNo = 1 | 2 | 3 | 4
 
@@ -40,12 +42,7 @@ function renderMarked(seg: Segment): ReactNode[] {
 
 // 依 result.segments 的出現順序，找出第一個已選建議。
 function findFirstSelected(result: AnalysisResult, selected: Set<string>): Suggestion | null {
-  for (const seg of result.segments) {
-    for (const s of seg.suggestions) {
-      if (selected.has(s.id)) return s
-    }
-  }
-  return null
+  return selectedSuggestions(result, selected)[0] ?? null
 }
 
 export default function Converter() {
@@ -54,6 +51,7 @@ export default function Converter() {
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [switchId, setSwitchId] = useState<string | null>(null)
   const [settings, setSettings] = useState<VisualSettings | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -73,6 +71,7 @@ export default function Converter() {
       setResult(r)
       setActiveId(r.segments[0].id)
       setSelected(new Set())
+      setSwitchId(null)
       setSettings(null)
       setNotice(null)
       setStep(2)
@@ -121,12 +120,15 @@ export default function Converter() {
         return
       }
       setNotice(null)
+      setSwitchId(null)
       setStep(4)
     }
   }
 
   const activeSeg = result ? (result.segments.find(s => s.id === activeId) ?? result.segments[0]) : null
   const previewSuggestion = result ? findFirstSelected(result, selected) : null
+  const chosen = result ? selectedSuggestions(result, selected) : []
+  const currentSuggestion = chosen.find(s => s.id === switchId) ?? chosen[0] ?? null
 
   return (
     <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-gutter-xl px-gutter-md py-gutter-lg sm:px-gutter-xl'>
@@ -339,12 +341,22 @@ export default function Converter() {
         </>
       )}
 
-      {step === 4 && result && settings && previewSuggestion && (
-        <ResultStep
-          suggestion={previewSuggestion}
-          settings={settings}
-          onBack={() => goStep(3)}
-        />
+      {step === 4 && result && settings && currentSuggestion && (
+        <>
+          {chosen.length > 1 && (
+            <SuggestionSwitcher
+              items={chosen}
+              currentId={currentSuggestion.id}
+              onSelect={setSwitchId}
+            />
+          )}
+          <ResultStep
+            key={currentSuggestion.id}
+            suggestion={currentSuggestion}
+            settings={settings}
+            onBack={() => goStep(3)}
+          />
+        </>
       )}
     </div>
   )
