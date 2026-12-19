@@ -85,6 +85,16 @@ export function barGradientDef(id: string, from: string, to: string, horizontal:
   )
 }
 
+// 折線描邊的橫向漸層。使用 userSpaceOnUse，座標由呼叫端傳入：所有點 Y 值相同時折線外框高度為 0，objectBoundingBox 會讓描邊消失。
+export function lineGradientDef(id: string, from: string, to: string, x1: number, x2: number): string {
+  return (
+    `<linearGradient id="${esc(id)}" gradientUnits="userSpaceOnUse" x1="${fmt(finite(x1))}" y1="0" x2="${fmt(finite(x2))}" y2="0">` +
+    `<stop offset="0" stop-color="${esc(from)}"/>` +
+    `<stop offset="1" stop-color="${esc(to)}"/>` +
+    `</linearGradient>`
+  )
+}
+
 // 每個資料列一個漸層：從 colors[k] 到 colors[(k + 2) % len]，k = i % len（對照 ResultChart）。沒有資料列時回傳空字串。
 export function barGradientDefs(
   count: number,

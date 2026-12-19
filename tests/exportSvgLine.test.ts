@@ -135,13 +135,13 @@ describe('buildSvg 折線圖（line）', () => {
     expect(svg).not.toContain('NaN')
   })
 
-  it('風格：flat 與 gradient 單色；outline 白底描邊且面積不填色；空配色用備用色', () => {
+  it('風格：flat 為單色；gradient 折線描邊為漸層而點為單色；outline 白底描邊且面積不填色；空配色用備用色', () => {
     const f = buildSvg('t', '', rows4, line)
     expect(f).toContain('r="4" fill="#111111"')
     const g = buildSvg('t', '', rows4, { colors, style: 'gradient', chartType: 'line' })
     expect(g).toContain('r="4" fill="#111111"')
-    expect(g).not.toContain('url(')
-    expect(g).not.toContain('<defs')
+    expect(g).toContain('stroke="url(#svg-grad-line)"')
+    expect(g).toContain('<defs>')
     const o = buildSvg('t', '', rows4, { colors, style: 'outline', chartType: 'area' })
     expect(o).toContain('r="4" fill="#FFFFFF" stroke="#111111"')
     expect(o).not.toContain('class="area"')
