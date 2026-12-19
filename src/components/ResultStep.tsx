@@ -1,16 +1,20 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PALETTES, chartLabel } from '@/lib/catalog'
 import type { Suggestion } from '@/lib/analysis'
 import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
+import { TITLE_MAX, UNIT_MAX, clampChars, normalizeTitle, normalizeUnit } from '@/lib/edit'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
 const secondaryBtn =
   'rounded-full grad-border-white px-gutter-lg py-gutter-sm text-label-lg text-light-on-surface hover:bg-aqua-tint ' +
+  focusRing
+const inputCls =
+  'w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm text-light-on-surface ' +
   focusRing
 
 const AXIS_COLOR = 'var(--color-light-outline-variant)'
@@ -23,11 +27,16 @@ export default function ResultStep(props: {
 }) {
   const { suggestion, settings, onBack } = props
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  // 編輯內容只存在元件內；離開第 4 步會卸載，再進入時由 suggestion 重新初始化。
+  const [titleInput, setTitleInput] = useState(suggestion.title)
+  const [unitInput, setUnitInput] = useState(suggestion.unit ?? '')
+  const title = normalizeTitle(titleInput, suggestion.title)
+  const unit = normalizeUnit(unitInput)
   const palette = PALETTES.find(p => p.id === settings.palette) ?? PALETTES[0]
   const colors = palette.colors
   const data = suggestion.data.filter(d => Number.isFinite(d.value))
   const stats = chartStats(data)
-  const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${suggestion.title}`
+  const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${title}`
 
   const fillFor = (i: number): string => {
     const k = i % colors.length
@@ -40,8 +49,8 @@ export default function ResultStep(props: {
 
   const cards: Array<{ label: string; value: string }> = stats
     ? [
-        { label: '最高值', value: formatStat(stats.max) },
-        { label: '平均值', value: formatStat(stats.average) },
+        { label: '最高值', value: formatStat(stats.max) + unit },
+        { label: '平均值', value: formatStat(stats.average) + unit },
         { label: '最高項目', value: stats.maxLabel },
       ]
     : []
@@ -50,12 +59,43 @@ export default function ResultStep(props: {
     <main className='flex min-w-0 flex-col gap-gutter-lg'>
       <div className='flex flex-wrap items-center justify-between gap-gutter-sm'>
         <h2 className='min-w-0 break-words font-headline text-headline-md text-light-on-surface'>
-          {suggestion.title}
+          {title}
         </h2>
         <p className='rounded-full bg-mint-tint px-gutter-md py-gutter-xs text-label-sm text-light-on-secondary-container'>
           示範資料
         </p>
       </div>
+
+      <section aria-label='編輯' className='grid grid-cols-1 gap-gutter-md sm:grid-cols-2'>
+        <div className='flex min-w-0 flex-col gap-gutter-xs'>
+          <label htmlFor={`${uid}-title`} className='text-label-sm text-light-on-surface-variant'>
+            標題
+          </label>
+          <input
+            id={`${uid}-title`}
+            type='text'
+            value={titleInput}
+            maxLength={TITLE_MAX}
+            onChange={e => setTitleInput(clampChars(e.target.value, TITLE_MAX))}
+            onBlur={() => setTitleInput(title)}
+            className={inputCls}
+          />
+        </div>
+        <div className='flex min-w-0 flex-col gap-gutter-xs'>
+          <label htmlFor={`${uid}-unit`} className='text-label-sm text-light-on-surface-variant'>
+            單位
+          </label>
+          <input
+            id={`${uid}-unit`}
+            type='text'
+            value={unitInput}
+            maxLength={UNIT_MAX}
+            onChange={e => setUnitInput(clampChars(e.target.value, UNIT_MAX))}
+            onBlur={() => setUnitInput(unit)}
+            className={inputCls}
+          />
+        </div>
+      </section>
 
       {stats ? (
         <>
@@ -76,6 +116,9 @@ export default function ResultStep(props: {
               <p className='text-label-sm text-light-on-surface-variant'>
                 其他圖表類型將於後續開放，目前以長條圖顯示
               </p>
+            )}
+            {unit !== '' && (
+              <p className='break-words text-label-sm text-light-on-surface-variant'>單位：{unit}</p>
             )}
             <div role='img' aria-label={ariaLabel} className='h-72 w-full min-w-0'>
               <ResponsiveContainer width='100%' height='100%'>
@@ -98,7 +141,7 @@ export default function ResultStep(props: {
                     tick={{ fill: TEXT_COLOR, fontSize: 12 }}
                     tickFormatter={(v: number) => formatStat(v)}
                   />
-                  <Tooltip formatter={v => formatStat(Number(v))} />
+                  <Tooltip formatter={v => formatStat(Number(v)) + unit} />
                   <Bar dataKey='value' radius={[4, 4, 0, 0]} strokeWidth={2}>
                     {data.map((_, i) => (
                       <Cell key={i} fill={fillFor(i)} stroke={strokeFor(i)} />
@@ -111,6 +154,7 @@ export default function ResultStep(props: {
               {data.map((d, i) => (
                 <li key={i}>
                   {d.label}：{formatStat(d.value)}
+                  {unit}
                 </li>
               ))}
             </ul>
