@@ -54,6 +54,8 @@ Actions 變數 `AUTO_PLAN` 為 `true` 時，每關閉一張 Issue 就依 ROADMAP
 
 另需在 Settings → Actions 允許 GitHub Actions 建立 PR。
 
+**自動化只在私有倉庫執行**：`dev.yml` 的 `develop` 工作要求 `github.event.repository.private`，倉庫公開後 AI 回覆、`/spec`、自動實作與自動提案都不會執行；推到 `main` 的離線檢查照常執行。這是刻意的保護，避免公開倉庫被外部留言觸發而消耗額度。要在公開倉庫恢復自動化，需由維護者評估後修改工作流程。
+
 ## 發版
 
 1. 在 [CHANGELOG.md](../CHANGELOG.md) 把「未發布」的內容移到新版本，寫上日期。
