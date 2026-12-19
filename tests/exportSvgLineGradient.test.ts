@@ -248,8 +248,9 @@ describe('跳脫與邊界', () => {
 })
 
 describe('非目標不動', () => {
-  it.each(['pie', 'donut'] as const)('%s 在 gradient 風格下沒有 linearGradient', type => {
+  // 圓餅與環圈的漸層已於 ROADMAP 6b 第三步實作，細節由 tests/exportSvgPieGradient.test.ts 驗證
+  it.each(['pie', 'donut'] as const)('%s 在 gradient 風格下改由圓餅漸層輸出，每列一個漸層', type => {
     const svg = buildSvg('T', 'u', ROWS, { colors: COLORS, style: 'gradient', chartType: type })
-    expect(svg).not.toContain('<linearGradient')
+    expect(svg.match(/<linearGradient/g)).toHaveLength(3)
   })
 })

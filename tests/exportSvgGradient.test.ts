@@ -169,11 +169,12 @@ describe.each(KINDS)('%s 漸層匯出', kind => {
   })
 })
 
-describe('非目標圖表不輸出漸層定義', () => {
-  // line 與 area 的漸層由 tests/exportSvgLineGradient.test.ts 驗證
-  it.each(['pie', 'donut'] as const)('%s 在 gradient 風格下沒有 linearGradient', type => {
+describe('圓餅與環圈經 buildSvg 分派', () => {
+  // 圓餅與環圈的漸層細節由 tests/exportSvgPieGradient.test.ts 驗證
+  it.each(['pie', 'donut'] as const)('%s 在 gradient 風格下每列一個漸層', type => {
     const svg = buildSvg('T', 'u', ROWS, { colors: COLORS, style: 'gradient', chartType: type })
-    expect(svg).not.toContain('<linearGradient')
+    expect(svg.match(/<linearGradient/g)).toHaveLength(3)
+    expect(svg).toContain('url(#svg-grad-0)')
   })
 })
 
