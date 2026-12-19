@@ -13,6 +13,8 @@ for name in ['src/../evil', '.github/x', 'docs/specs/a.md', '/tmp/x']:
     raise AssertionError(name)
 
 def fake(*args):
+    if args[:2] == ('issue','create'):
+        return 'https://github.com/a/b/issues/2'
     return '{"state":"OPEN"}' if args[:2] == ('issue','view') else ''
 
 with tempfile.TemporaryDirectory() as d, patch.object(dev,'gh',side_effect=fake) as gh, patch.object(dev,'run') as run, patch.object(dev,'ask',return_value=dict(reply='ok',body='ok',files={'src/a.py':'ok'},review='ok',summary='ok',findings=[],title='ok')):
@@ -32,8 +34,15 @@ with tempfile.TemporaryDirectory() as d, patch.object(dev,'gh',side_effect=fake)
     dev.main(e,'pull_request')
     assert Path('src/a.py').exists() and gh.call_args.args[:2]==('pr','create')
     Path('PRODUCT.md').write_text('brief')
+    # Issue 關閉後自動提出下一項，並在新 Issue 上直接回覆規劃。
+    closed = dict(repository=e['repository'],action='closed',issue=dict(number=1,state='closed'))
+    gh.reset_mock()
+    dev.main(closed,'issues')
+    calls = [c.args[:3] for c in gh.call_args_list]
+    assert ('issue','create','--title') in calls and gh.call_args.args[:3]==('issue','comment','2')
+    gh.reset_mock()
     dev.main(e,'schedule')
-    assert gh.call_args.args[:2]==('issue','create')
+    assert not any(c.args[:2]==('issue','create') for c in gh.call_args_list), 'schedule no longer plans'
 print('Checks passed')
 
 # Claude 回傳的 JSON 字串內含未跳脫的換行或 Tab 時，ask() 仍須能解析。
@@ -134,4 +143,10 @@ for name in ['.github/status.py','.github/proposal_scope.py','package.json','doc
         continue
     raise AssertionError(name)
 dev.validate({'src/app/page.tsx':'demo','tests/state.test.ts':'demo'},None)
+try:
+    dev.validate({f'src/f{i}.ts':'x' for i in range(dev.MAX_FILES+1)},None)
+except ValueError:
+    pass
+else:
+    raise AssertionError('too many files')
 print('Path permissions passed')

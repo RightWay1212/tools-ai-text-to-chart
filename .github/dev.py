@@ -20,8 +20,12 @@ def ask(task, context):
 
 
 
+# 每次變更要小，避免逾時或超過輪數而中斷。
+MAX_FILES = 15
+SMALL = '保持小型：預估最多 8 個檔案、約 400 行；超過就縮小本次範圍，其餘列為後續拆分。'
+
 def validate(files, spec):
-    if not isinstance(files,dict) or not 1 <= len(files) <= 30:
+    if not isinstance(files,dict) or not 1 <= len(files) <= MAX_FILES:
         raise ValueError('Invalid files')
     for name, content in files.items():
         p = pathlib.Path(name)
@@ -174,19 +178,32 @@ def validate_idea(idea):
     return title.strip(),body
 
 
+def talk(n, context):
+    reply = ask('根據最新留言討論可行性、範圍和待確認問題。' + SMALL + '回傳 {"reply":"回覆"}。',context)
+    gh('issue','comment',n,'--body',reply['reply'])
+
+
 def main(e, event):
     base = e['repository']['default_branch']
-    if event in ('schedule','workflow_dispatch'):
+    # 完成一張 Issue（含 PR 合併自動關閉）就找 ROADMAP 下一項，取代定時排程。
+    if event == 'workflow_dispatch' or event == 'issues' and e.get('action') == 'closed':
         if gh('issue','list','--limit','1') or gh('pr','list','--limit','1'):
             return
         brief = pathlib.Path('PRODUCT.md').read_text()
         if 'TODO_PRODUCT' in brief:
             return
-        idea = ask('先讀 ROADMAP.md，依核准優先順序和完成紀錄，根據產品方向和程式碼提出一個小型、可驗收且不重複的任務。回傳 {"title":"標題","body":"理由與驗收條件"}，無合適任務則回傳 {}。',
+        idea = ask('先讀 ROADMAP.md，依核准優先順序和完成紀錄（已關閉的 Issue 視為完成），根據產品方向和程式碼提出下一個可驗收且不重複的任務。'
+                   + SMALL + 'ROADMAP 項目太大時只提出其中第一個可獨立驗收的小步驟，標題註明對應項目。'
+                   '回傳 {"title":"標題","body":"理由與驗收條件"}，ROADMAP 已全部完成或無合適任務則回傳 {}。',
                    [brief,gh('issue','list','--state','closed','--limit','50')])
         if idea != {}:
             title, body = validate_idea(idea)
-            gh('issue','create','--title',title,'--body',body)
+            url = gh('issue','create','--title',title,'--body',body)
+            n = url.rstrip('/').rsplit('/',1)[-1]
+            if not n.isdigit():
+                raise ValueError('Unexpected issue URL')
+            # Actions 建立的 Issue 不會觸發工作流程，直接在此回覆規劃。
+            talk(n, gh('issue','view',n,'--json','title,body,comments,state'))
         return
     if event == 'pull_request':
         pr = e['pull_request']
@@ -211,8 +228,7 @@ def main(e, event):
     if json.loads(context)['state'] != 'OPEN':
         return
     if cmd == '/talk':
-        reply = ask('根據最新留言討論可行性、範圍和待確認問題，回傳 {"reply":"回覆"}。',context)
-        gh('issue','comment',n,'--body',reply['reply'])
+        talk(n, context)
         return
     path = pathlib.Path(f'docs/specs/{n}.md')
     spec = cmd == '/spec'
@@ -224,12 +240,12 @@ def main(e, event):
     if gh('pr','list','--head',branch,'--limit','1'):
         return
     if spec:
-        result = ask('依 docs/SPEC.md 撰寫規格含範圍、非目標、驗收條件、測試及風險。介面需求對照 docs/design/README.md 與 prototype.html，只納入本 Issue 範圍，其餘功能列為非目標，回傳 {"body":"完整 Markdown"}。',context)
+        result = ask('依 docs/SPEC.md 撰寫規格含範圍、非目標、驗收條件、測試及風險。' + SMALL + '測試一律放在 tests/*.test.ts。介面需求對照 docs/design/README.md 與 prototype.html，只納入本 Issue 範圍，其餘功能列為非目標，回傳 {"body":"完整 Markdown"}。',context)
         files = {str(path):result['body']}
         body = f'Refs #{n}\n\n合併後啟動實作。'
     else:
         task = ('只依已合併規格實作最小功能及測試。自行檢查正確性與安全性後輸出完整檔案。'
-                '只允許 src/ tests/ public/ docs/ 下的非隱藏檔案，或根目錄 README.md。沿用 Next.js App Router、TypeScript、Tailwind CSS v4（設計參數在 src/app/globals.css）、Recharts、Vitest，介面以 docs/design/prototype.html 為視覺參考但不照搬其假功能，測試為 tests/*.test.ts，不新增依賴。只做本 Issue 範圍，其餘功能留給其他 Issue。'
+                '只允許 src/ tests/ public/ docs/ 下的非隱藏檔案，或根目錄 README.md。沿用 Next.js App Router、TypeScript、Tailwind CSS v4（設計參數在 src/app/globals.css）、Recharts、Vitest，介面以 docs/design/prototype.html 為視覺參考但不照搬其假功能，測試為 tests/*.test.ts，不新增依賴。只做本 Issue 範圍，其餘功能留給其他 Issue。' + SMALL + ''
                 '回傳 {"files":{"相對路徑":"完整內容"},"review":"自審結果、風險與測試指令"}。')
         result = ask(task,path.read_text())
         files = result['files']
