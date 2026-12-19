@@ -1,0 +1,927 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>互動式 Prototype — AI 視覺化轉換模組</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'blue-grad-start': '#0284C7',
+        'blue-grad-end': '#38BDF8',
+        'aqua-bright': '#38BDF8',
+        'aqua-soft': '#BAE6FD',
+        'aqua-tint': '#E0F2FE',
+        'mint-bright': '#34D399',
+        'mint-soft': '#A7F3D0',
+        'mint-tint': '#D1FAE5',
+        'highlight-tint': '#CCFBF1',
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'light-primary': '#0369A1',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E0F2FE',
+        'light-on-primary-container': '#0C4A6E',
+        'light-secondary': '#059669',
+        'light-on-secondary': '#1C1C1C',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#064E3B',
+        'light-tertiary': '#0284C7',
+        'light-on-tertiary': '#131313',
+        'light-tertiary-container': '#CCFBF1',
+        'light-on-tertiary-container': '#134E4A',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2F1F8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F9FF',
+        'light-surface-container': '#E6F6FE',
+        'light-surface-container-high': '#ECFDF5',
+        'light-surface-container-highest': '#D1FAE5',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E0F2FE',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#BAE6FD',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#F0F9FF',
+        'light-inverse-primary': '#38BDF8',
+        'dark-primary': '#38BDF8',
+        'dark-on-primary': '#082F49',
+        'dark-primary-container': '#0369A1',
+        'dark-on-primary-container': '#E0F2FE',
+        'dark-secondary': '#34D399',
+        'dark-on-secondary': '#064E3B',
+        'dark-secondary-container': '#065F46',
+        'dark-on-secondary-container': '#D1FAE5',
+        'dark-tertiary': '#2DD4BF',
+        'dark-on-tertiary': '#042F2E',
+        'dark-tertiary-container': '#115E59',
+        'dark-on-tertiary-container': '#CCFBF1',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#7F1D1D',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0B131E',
+        'dark-on-background': '#F0F9FF',
+        'dark-surface': '#0B131E',
+        'dark-surface-dim': '#0B131E',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#080E17',
+        'dark-surface-container-low': '#0F172A',
+        'dark-surface-container': '#162032',
+        'dark-surface-container-high': '#1E293B',
+        'dark-surface-container-highest': '#273549',
+        'dark-on-surface': '#F0F9FF',
+        'dark-surface-variant': '#1E293B',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#F0F9FF',
+        'dark-inverse-on-surface': '#0F172A',
+        'dark-inverse-primary': '#0284C7',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Noto Sans TC"', 'sans-serif'],
+        'title': ['"Noto Sans TC"', 'sans-serif'],
+        'body': ['"Noto Sans TC"', 'sans-serif'],
+        'label': ['"Noto Sans TC"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .grad-border-white {
+      border: 2px solid transparent !important;
+      background-image: linear-gradient(#FFFFFF, #FFFFFF), linear-gradient(to right, #38BDF8, #34D399) !important;
+      background-origin: border-box !important;
+      background-clip: padding-box, border-box !important;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] w-full flex flex-col px-gutter-xl py-gutter-lg gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Gradient-Framed Header on White -->
+    <header class="w-full pb-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-aqua-bright to-mint-bright flex items-center justify-center text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">query_stats</span>
+        </div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">AI 視覺化轉換模組</h1>
+      </div>
+
+      <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+        <nav aria-label="轉換步驟" class="flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-lowest">
+          <button type="button" data-step-btn="1" class="step-nav-btn font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface transition-colors duration-state-change ease-state-change">1. 文字輸入</button>
+          <button type="button" data-step-btn="2" class="step-nav-btn font-label text-label-sm px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">2. AI 建議</button>
+          <button type="button" data-step-btn="3" class="step-nav-btn font-label text-label-sm px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">3. 視覺化設定</button>
+          <button type="button" data-step-btn="4" class="step-nav-btn font-label text-label-sm px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">4. 成果與編輯</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- STEP 1: 文字輸入區 -->
+    <main data-step-panel="1" class="step-panel flex-1 w-full flex flex-col justify-between gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-3 h-8 rounded-full bg-gradient-to-b from-aqua-bright to-mint-bright"></span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">文字輸入區</h2>
+        </div>
+        <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+          <span id="char-count" data-design-text-token="mono-md" class="block font-mono text-mono-md px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface tabular-nums">148 字</span>
+        </div>
+      </div>
+
+      <textarea id="source-text" rows="11" aria-label="文字輸入與貼上" placeholder="貼上含有數據的文字內容" class="w-full flex-1 grad-border-white rounded-xl p-gutter-xl font-body text-title-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 resize-y leading-relaxed">2026 年兒童社會情緒學習平台各主題參與人數：情緒覺察 1,240 人（86% 完成率）、語用溝通 980 人（78% 完成率）、人際界線 850 人（82% 完成率）、學校適應 1,120 人（91% 完成率）。第一季至第四季互動次數分別為 3,200 次、4,150 次、5,400 次、6,850 次。</textarea>
+
+      <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+        <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+          <button id="btn-clear" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">delete_sweep</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">清除內容</span>
+          </button>
+        </div>
+
+        <button type="button" data-go-step="2" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">AI 分析</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- STEP 2: AI 視覺化建議區（左右對照） -->
+    <main data-step-panel="2" hidden class="step-panel flex-1 w-full flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-3 h-8 rounded-full bg-gradient-to-b from-aqua-bright to-mint-bright"></span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">AI 視覺化建議區</h2>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+            <span data-design-text-token="label-lg" class="block font-label text-label-lg px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface tabular-nums">共 3 段可視覺化內容</span>
+          </div>
+          <span id="selected-badge" data-design-text-token="label-lg" class="font-label text-label-lg px-gutter-lg py-gutter-xs rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface tabular-nums">已選 1 項</span>
+        </div>
+      </div>
+
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+        <!-- Left: 原文內容 -->
+        <section aria-label="原文段落" class="lg:col-span-7 grad-border-white rounded-xl p-gutter-xl flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">原文內容</span>
+          <div class="flex-1 flex flex-col gap-gutter-md">
+            <button type="button" data-segment="1" aria-pressed="true" class="segment-tab w-full text-left p-gutter-md rounded-xl bg-light-surface-container-low flex items-start gap-gutter-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="mono-md" class="segment-num w-8 h-8 rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface font-mono text-mono-md flex items-center justify-center shrink-0 tabular-nums">1</span>
+              <p class="font-body text-title-md text-light-on-surface leading-relaxed flex-1">
+                2026 年兒童社會情緒學習平台各主題參與人數：<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">情緒覺察 1,240 人</mark>、<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">語用溝通 980 人</mark>、<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">人際界線 850 人</mark>、<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">學校適應 1,120 人</mark>。
+              </p>
+            </button>
+            <button type="button" data-segment="2" aria-pressed="false" class="segment-tab w-full text-left p-gutter-md rounded-xl hover:bg-light-surface-container-low/60 flex items-start gap-gutter-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="mono-md" class="segment-num w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-md flex items-center justify-center shrink-0 tabular-nums">2</span>
+              <p class="font-body text-title-md text-light-on-surface leading-relaxed flex-1">
+                課程完成率表現：情緒覺察 <mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">86%</mark>、語用溝通 <mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">78%</mark>、人際界線 <mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">82%</mark>、學校適應 <mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">91%</mark>。
+              </p>
+            </button>
+            <button type="button" data-segment="3" aria-pressed="false" class="segment-tab w-full text-left p-gutter-md rounded-xl hover:bg-light-surface-container-low/60 flex items-start gap-gutter-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="mono-md" class="segment-num w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-md flex items-center justify-center shrink-0 tabular-nums">3</span>
+              <p class="font-body text-title-md text-light-on-surface leading-relaxed flex-1">
+                第一季至第四季平台互動次數：<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">3,200 次</mark>、<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">4,150 次</mark>、<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">5,400 次</mark>、<mark class="px-1.5 py-0.5 rounded bg-aqua-tint text-light-on-primary-container font-semibold">6,850 次</mark>。
+              </p>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right: 建議方向 -->
+        <section aria-label="圖表建議選項" class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="active-seg-num" data-design-text-token="mono-md" class="w-8 h-8 rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface font-mono text-mono-md flex items-center justify-center tabular-nums">1</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">圖表建議方向</span>
+          </div>
+
+          <div data-panel="1" class="suggestion-panel flex flex-col gap-gutter-md">
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-gradient-to-r from-aqua-soft to-mint-soft cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" checked class="w-5 h-5 rounded border-light-on-surface text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">各主題參與人數統計</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface">長條圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface">直覺比較四主題人數落差</span>
+              </div>
+            </label>
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">各主題參與人數佔比</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-mint-tint text-light-on-secondary-container">圓餅圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface-variant">呈現總參與人次比例分配</span>
+              </div>
+            </label>
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">主題熱度排行榜</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-aqua-tint text-light-on-primary-container">橫條圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface-variant">依人數高低由上而下排序</span>
+              </div>
+            </label>
+          </div>
+
+          <div data-panel="2" hidden class="suggestion-panel flex flex-col gap-gutter-md">
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">各主題完成率對比</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-mint-tint text-light-on-secondary-container">橫條圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface-variant">突顯 78% 至 91% 達成率差距</span>
+              </div>
+            </label>
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">能力維度雷達分布</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-aqua-tint text-light-on-primary-container">雷達圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface-variant">檢視四項情緒能力均衡度</span>
+              </div>
+            </label>
+          </div>
+
+          <div data-panel="3" hidden class="suggestion-panel flex flex-col gap-gutter-md">
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">季度互動成長趨勢</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-mint-tint text-light-on-secondary-container">折線圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface-variant">清晰呈現四季持續攀升曲線</span>
+              </div>
+            </label>
+            <label class="direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change">
+              <input type="checkbox" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+              <div class="flex-1 flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">累計互動量成長</span>
+                  <span data-design-text-token="label-sm" class="direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-aqua-tint text-light-on-primary-container">面積圖</span>
+                </div>
+                <span data-design-text-token="body-md" class="direction-desc font-body text-body-md text-light-on-surface-variant">強調互動總量累積規模</span>
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+          <button type="button" data-go-step="1" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-aqua-tint">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">上一步</span>
+          </button>
+        </div>
+        <button type="button" data-go-step="3" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface hover:opacity-90">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">視覺化設定</span>
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_forward</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- STEP 3: 視覺化設定區 -->
+    <main data-step-panel="3" hidden class="step-panel flex-1 w-full flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-3 h-8 rounded-full bg-gradient-to-b from-aqua-bright to-mint-bright"></span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">視覺化設定區</h2>
+        </div>
+        <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+          <span data-design-text-token="label-lg" class="block font-label text-label-lg px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface">AI 推薦：長條圖 · 水藍薄荷</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl items-stretch">
+        <div class="md:col-span-7 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">圖表類型選擇</span>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" data-chart="bar" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface border-2 border-transparent transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span class="font-label text-label-sm">長條圖</span></button>
+              <button type="button" data-chart="hbar" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">align_horizontal_left</span><span class="font-label text-label-sm">橫條圖</span></button>
+              <button type="button" data-chart="line" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">show_chart</span><span class="font-label text-label-sm">折線圖</span></button>
+              <button type="button" data-chart="area" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">area_chart</span><span class="font-label text-label-sm">面積圖</span></button>
+              <button type="button" data-chart="pie" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pie_chart</span><span class="font-label text-label-sm">圓餅圖</span></button>
+              <button type="button" data-chart="donut" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">donut_large</span><span class="font-label text-label-sm">環圈圖</span></button>
+              <button type="button" data-chart="radar" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">radar</span><span class="font-label text-label-sm">雷達圖</span></button>
+              <button type="button" data-chart="scatter" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">scatter_plot</span><span class="font-label text-label-sm">散佈圖</span></button>
+              <button type="button" data-chart="stacked" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">stacked_bar_chart</span><span class="font-label text-label-sm">堆疊長條圖</span></button>
+              <button type="button" data-chart="funnel" class="chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">filter_alt</span><span class="font-label text-label-sm">漏斗圖</span></button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">設計風格選擇</span>
+            <div class="grid grid-cols-3 gap-gutter-md">
+              <button type="button" data-style="gradient" class="style-card p-gutter-md rounded-xl bg-gradient-to-r from-aqua-soft to-mint-soft border-2 border-transparent flex flex-col gap-gutter-sm text-left transition-colors duration-state-change ease-state-change">
+                <div class="w-full h-20 rounded-lg bg-light-surface-container-lowest p-gutter-sm flex items-end justify-around gap-1.5">
+                  <span class="w-1/4 h-3/5 rounded bg-gradient-to-t from-blue-grad-start to-aqua-bright"></span>
+                  <span class="w-1/4 h-full rounded bg-gradient-to-t from-blue-grad-start to-aqua-bright"></span>
+                  <span class="w-1/4 h-2/5 rounded bg-gradient-to-t from-success to-mint-bright"></span>
+                  <span class="w-1/4 h-4/5 rounded bg-gradient-to-t from-blue-grad-start to-aqua-bright"></span>
+                </div>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">水藍漸層</span>
+              </button>
+              <button type="button" data-style="flat" class="style-card p-gutter-md rounded-xl grad-border-white flex flex-col gap-gutter-sm text-left hover:bg-aqua-tint/30 transition-colors duration-state-change ease-state-change">
+                <div class="w-full h-20 rounded-lg bg-light-surface-container-low p-gutter-sm flex items-end justify-around gap-1.5">
+                  <span class="w-1/4 h-3/5 rounded-sm bg-aqua-bright"></span>
+                  <span class="w-1/4 h-full rounded-sm bg-light-primary"></span>
+                  <span class="w-1/4 h-2/5 rounded-sm bg-mint-bright"></span>
+                  <span class="w-1/4 h-4/5 rounded-sm bg-aqua-bright"></span>
+                </div>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">俐落色塊</span>
+              </button>
+              <button type="button" data-style="outline" class="style-card p-gutter-md rounded-xl grad-border-white flex flex-col gap-gutter-sm text-left hover:bg-aqua-tint/30 transition-colors duration-state-change ease-state-change">
+                <div class="w-full h-20 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-sm flex items-end justify-around gap-1.5">
+                  <span class="w-1/4 h-3/5 rounded border-2 border-aqua-bright bg-aqua-tint/50"></span>
+                  <span class="w-1/4 h-full rounded border-2 border-light-primary bg-aqua-tint/50"></span>
+                  <span class="w-1/4 h-2/5 rounded border-2 border-mint-bright bg-mint-tint/50"></span>
+                  <span class="w-1/4 h-4/5 rounded border-2 border-aqua-bright bg-aqua-tint/50"></span>
+                </div>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">極簡線框</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label for="s3-palette-select" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">配色選擇</label>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
+              <div class="sm:col-span-5">
+                <div class="relative rounded-full grad-border-white flex items-center">
+                  <select id="s3-palette-select" class="w-full appearance-none bg-transparent border-0 rounded-full pl-gutter-lg pr-10 py-gutter-sm font-label text-label-lg text-light-on-surface focus:outline-none focus:ring-0 cursor-pointer">
+                    <option value="aqua-mint">水藍薄荷</option>
+                    <option value="sky-blue">晴空純藍</option>
+                    <option value="fresh-mint">清新薄荷</option>
+                    <option value="deep-ocean">深海青藍</option>
+                  </select>
+                  <svg class="w-4 h-4 text-light-on-surface-variant pointer-events-none absolute right-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="sm:col-span-7 rounded-xl bg-light-surface-container-low px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span id="swatch-1" class="w-4 h-4 rounded-full bg-aqua-bright"></span>
+                  <span id="swatch-2" class="w-4 h-4 rounded-full bg-mint-bright"></span>
+                  <span id="swatch-3" class="w-4 h-4 rounded-full bg-blue-grad-start"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">搭配建議：</span>
+                  <span id="advice-chart" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface">長條圖 · 面積圖</span>
+                  <span id="advice-style" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-mint-tint text-light-on-secondary-container">水藍漸層</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 grad-border-white rounded-xl p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">圖表範例預覽</span>
+            <span id="preview-meta" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface">長條圖 · 水藍漸層</span>
+          </div>
+          <div id="preview-stage" class="flex-1 flex items-center justify-center min-h-[240px]"></div>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+          <button type="button" data-go-step="2" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-aqua-tint">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">上一步</span>
+          </button>
+        </div>
+        <button id="btn-generate" type="button" data-go-step="4" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface hover:opacity-90">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">生成圖表</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- STEP 4: 視覺化成果與編輯區 -->
+    <main data-step-panel="4" hidden class="step-panel flex-1 w-full flex flex-col justify-between gap-gutter-lg">
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-stretch">
+        <!-- Left (7 cols): 視覺化成果 -->
+        <section class="lg:col-span-7 flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-8 rounded-full bg-gradient-to-b from-aqua-bright to-mint-bright"></span>
+              <h2 id="live-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">各主題參與人數統計</h2>
+            </div>
+            <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+              <span id="live-meta" data-design-text-token="label-lg" class="block font-label text-label-lg px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface">長條圖 · 單位：人</span>
+            </div>
+          </div>
+
+          <div id="live-chart" class="flex-1 w-full grad-border-white rounded-xl p-gutter-lg flex items-center justify-center min-h-[300px]"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="rounded-xl border-2 border-transparent bg-gradient-to-r from-aqua-soft to-mint-soft p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">最高數值</span>
+              <span id="stat-max" data-design-text-token="headline-lg" class="font-mono text-headline-lg text-light-on-surface tabular-nums">1,240 人</span>
+            </div>
+            <div class="grad-border-white rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">平均數值</span>
+              <span id="stat-avg" data-design-text-token="headline-lg" class="font-mono text-headline-lg text-light-on-surface tabular-nums">1,048 人</span>
+            </div>
+            <div class="grad-border-white rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">AI 數據摘要</span>
+              <span id="stat-top" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">情緒覺察居冠</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right (5 cols): 圖表編輯區 -->
+        <section class="lg:col-span-5 flex flex-col gap-gutter-md rounded-xl bg-light-surface-container-low p-gutter-lg">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-3 h-7 rounded-full bg-gradient-to-b from-aqua-bright to-mint-bright"></span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">圖表編輯區</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">標題編輯</span>
+              <input id="title-input" type="text" value="各主題參與人數統計" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">單位編輯</span>
+              <input id="unit-input" type="text" value="人" class="w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">數據內容修改</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest rounded-lg p-gutter-xs border border-light-outline-variant">
+                <input type="text" value="情緒覺察" aria-label="項目名稱" class="data-label w-1/2 rounded-md bg-transparent border-0 px-gutter-xs py-gutter-xs font-body text-body-md focus:ring-0">
+                <input type="number" value="1240" aria-label="數值" class="data-val w-1/2 rounded-md bg-light-surface-container-low border-0 px-gutter-xs py-gutter-xs font-mono text-mono-md tabular-nums focus:ring-0">
+              </div>
+              <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest rounded-lg p-gutter-xs border border-light-outline-variant">
+                <input type="text" value="語用溝通" aria-label="項目名稱" class="data-label w-1/2 rounded-md bg-transparent border-0 px-gutter-xs py-gutter-xs font-body text-body-md focus:ring-0">
+                <input type="number" value="980" aria-label="數值" class="data-val w-1/2 rounded-md bg-light-surface-container-low border-0 px-gutter-xs py-gutter-xs font-mono text-mono-md tabular-nums focus:ring-0">
+              </div>
+              <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest rounded-lg p-gutter-xs border border-light-outline-variant">
+                <input type="text" value="人際界線" aria-label="項目名稱" class="data-label w-1/2 rounded-md bg-transparent border-0 px-gutter-xs py-gutter-xs font-body text-body-md focus:ring-0">
+                <input type="number" value="850" aria-label="數值" class="data-val w-1/2 rounded-md bg-light-surface-container-low border-0 px-gutter-xs py-gutter-xs font-mono text-mono-md tabular-nums focus:ring-0">
+              </div>
+              <div class="flex items-center gap-gutter-xs bg-light-surface-container-lowest rounded-lg p-gutter-xs border border-light-outline-variant">
+                <input type="text" value="學校適應" aria-label="項目名稱" class="data-label w-1/2 rounded-md bg-transparent border-0 px-gutter-xs py-gutter-xs font-body text-body-md focus:ring-0">
+                <input type="number" value="1120" aria-label="數值" class="data-val w-1/2 rounded-md bg-light-surface-container-low border-0 px-gutter-xs py-gutter-xs font-mono text-mono-md tabular-nums focus:ring-0">
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">圖表類型</span>
+              <select id="s4-chart-type-select" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option value="bar">長條圖</option>
+                <option value="hbar">橫條圖</option>
+                <option value="line">折線圖</option>
+                <option value="area">面積圖</option>
+                <option value="pie">圓餅圖</option>
+                <option value="donut">環圈圖</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">風格配色</span>
+              <select id="s4-palette-select" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option value="aqua-mint">水藍薄荷</option>
+                <option value="sky-blue">晴空純藍</option>
+                <option value="fresh-mint">清新薄荷</option>
+                <option value="deep-ocean">深海青藍</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">字體調整</span>
+              <select id="font-select" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-gutter-sm py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option value="sans">思源黑體</option>
+                <option value="headline">幾何現代體</option>
+                <option value="mono">等寬數據體</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs mt-auto">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">AI 指令修改</span>
+            <div class="flex items-center gap-gutter-sm">
+              <div class="relative flex-1 flex items-center">
+                <span class="material-symbols-outlined text-[20px] text-light-primary absolute left-gutter-md pointer-events-none" aria-hidden="true">auto_awesome</span>
+                <input id="ai-prompt-input" type="text" placeholder="輸入調整指令（例：改為圓餅圖）" class="w-full rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-11 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+              </div>
+              <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright shrink-0">
+                <button id="ai-apply-btn" type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-aqua-tint">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">套用</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="relative flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+            <button type="button" data-go-step="3" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-aqua-tint">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">重新生成</span>
+            </button>
+          </div>
+          <span id="action-toast" hidden class="font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-mint-tint text-light-on-secondary-container">已套用</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+            <button id="btn-save" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-mint-tint">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">儲存</span>
+            </button>
+          </div>
+          <div class="p-0.5 rounded-full bg-gradient-to-r from-aqua-bright to-mint-bright">
+            <button id="btn-copy" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-surface-container-lowest text-light-on-surface hover:bg-aqua-tint">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">content_copy</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">複製</span>
+            </button>
+          </div>
+
+          <div class="relative">
+            <button id="btn-download-menu" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface hover:opacity-90">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">下載</span>
+            </button>
+            <div id="download-popover" hidden class="absolute right-0 bottom-14 w-56 rounded-xl grad-border-white p-gutter-xs flex flex-col gap-gutter-xs shadow-lg z-20">
+              <button type="button" data-fmt="PNG 高畫質圖檔" class="dl-opt w-full text-left px-gutter-md py-gutter-sm rounded-lg hover:bg-aqua-tint font-label text-label-sm text-light-on-surface flex items-center justify-between"><span>PNG 高畫質圖檔</span><span class="text-light-on-surface-variant">2x</span></button>
+              <button type="button" data-fmt="SVG 向量圖檔" class="dl-opt w-full text-left px-gutter-md py-gutter-sm rounded-lg hover:bg-aqua-tint font-label text-label-sm text-light-on-surface flex items-center justify-between"><span>SVG 向量圖檔</span><span class="text-light-on-surface-variant">向量</span></button>
+              <button type="button" data-fmt="PDF 報告文件" class="dl-opt w-full text-left px-gutter-md py-gutter-sm rounded-lg hover:bg-aqua-tint font-label text-label-sm text-light-on-surface flex items-center justify-between"><span>PDF 報告文件</span><span class="text-light-on-surface-variant">A4</span></button>
+              <button type="button" data-fmt="CSV 原始數據表" class="dl-opt w-full text-left px-gutter-md py-gutter-sm rounded-lg hover:bg-aqua-tint font-label text-label-sm text-light-on-surface flex items-center justify-between"><span>CSV 原始數據表</span><span class="text-light-on-surface-variant">表格</span></button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const palettes = {
+        'aqua-mint': { c1: '#38BDF8', c2: '#34D399', c3: '#0284C7', c4: '#059669', chart: '長條圖 · 面積圖', style: '水藍漸層' },
+        'sky-blue': { c1: '#38BDF8', c2: '#0284C7', c3: '#7DD3FC', c4: '#0369A1', chart: '折線圖 · 堆疊長條圖', style: '俐落色塊' },
+        'fresh-mint': { c1: '#34D399', c2: '#059669', c3: '#6EE7B7', c4: '#10B981', chart: '圓餅圖 · 環圈圖', style: '水藍漸層' },
+        'deep-ocean': { c1: '#0369A1', c2: '#0284C7', c3: '#38BDF8', c4: '#0EA5E9', chart: '雷達圖 · 散佈圖', style: '極簡線框' }
+      };
+      const styleLabels = { gradient: '水藍漸層', flat: '俐落色塊', outline: '極簡線框' };
+      const chartLabels = {
+        bar: '長條圖', hbar: '橫條圖', line: '折線圖', area: '面積圖',
+        pie: '圓餅圖', donut: '環圈圖', radar: '雷達圖', scatter: '散佈圖',
+        stacked: '堆疊長條圖', funnel: '漏斗圖'
+      };
+
+      let state = { step: 1, chart: 'bar', style: 'gradient', palette: 'aqua-mint' };
+
+      const navBtns = document.querySelectorAll('.step-nav-btn');
+      const panels = document.querySelectorAll('.step-panel');
+
+      function goToStep(stepNum) {
+        state.step = Number(stepNum);
+        navBtns.forEach(btn => {
+          const active = Number(btn.getAttribute('data-step-btn')) === state.step;
+          btn.className = active
+            ? 'step-nav-btn font-label text-label-sm px-gutter-md py-gutter-xs rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface transition-colors duration-state-change ease-state-change'
+            : 'step-nav-btn font-label text-label-sm px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change';
+        });
+        panels.forEach(p => {
+          p.hidden = Number(p.getAttribute('data-step-panel')) !== state.step;
+        });
+        if (state.step === 3) renderS3Preview();
+        if (state.step === 4) {
+          const s4Type = document.getElementById('s4-chart-type-select');
+          if ([...s4Type.options].some(o => o.value === state.chart)) s4Type.value = state.chart;
+          document.getElementById('s4-palette-select').value = state.palette;
+          renderS4Chart();
+        }
+      }
+
+      navBtns.forEach(b => b.addEventListener('click', () => goToStep(b.getAttribute('data-step-btn'))));
+      document.querySelectorAll('[data-go-step]').forEach(b => b.addEventListener('click', () => goToStep(b.getAttribute('data-go-step'))));
+
+      // Step 1
+      const textarea = document.getElementById('source-text');
+      const charCount = document.getElementById('char-count');
+      textarea.addEventListener('input', () => { charCount.textContent = textarea.value.length + ' 字'; });
+      document.getElementById('btn-clear').addEventListener('click', () => { textarea.value = ''; charCount.textContent = '0 字'; });
+
+      // Step 2
+      const selectedBadge = document.getElementById('selected-badge');
+      const activeSegNum = document.getElementById('active-seg-num');
+      const segTabs = document.querySelectorAll('.segment-tab');
+      const sugPanels = document.querySelectorAll('.suggestion-panel');
+      segTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const seg = tab.getAttribute('data-segment');
+          activeSegNum.textContent = seg;
+          segTabs.forEach(t => {
+            const active = t === tab;
+            t.setAttribute('aria-pressed', String(active));
+            t.className = active
+              ? 'segment-tab w-full text-left p-gutter-md rounded-xl bg-light-surface-container-low flex items-start gap-gutter-md transition-colors duration-state-change ease-state-change'
+              : 'segment-tab w-full text-left p-gutter-md rounded-xl hover:bg-light-surface-container-low/60 flex items-start gap-gutter-md transition-colors duration-state-change ease-state-change';
+            t.querySelector('.segment-num').className = active
+              ? 'segment-num w-8 h-8 rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface font-mono text-mono-md flex items-center justify-center shrink-0 tabular-nums'
+              : 'segment-num w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-md flex items-center justify-center shrink-0 tabular-nums';
+          });
+          sugPanels.forEach(p => { p.hidden = p.getAttribute('data-panel') !== seg; });
+        });
+      });
+
+      document.querySelectorAll('.direction-card input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const card = cb.closest('.direction-card');
+          const desc = card.querySelector('.direction-desc');
+          const chip = card.querySelector('.direction-badge');
+          if (cb.checked) {
+            card.className = 'direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-gradient-to-r from-aqua-soft to-mint-soft cursor-pointer transition-colors duration-state-change ease-state-change';
+            desc.className = 'direction-desc font-body text-body-md text-light-on-surface';
+            chip.className = 'direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface';
+          } else {
+            card.className = 'direction-card w-full flex items-center gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-low hover:bg-aqua-tint/60 cursor-pointer transition-colors duration-state-change ease-state-change';
+            desc.className = 'direction-desc font-body text-body-md text-light-on-surface-variant';
+            chip.className = 'direction-badge font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-aqua-tint text-light-on-primary-container';
+          }
+          selectedBadge.textContent = '已選 ' + document.querySelectorAll('.direction-card input:checked').length + ' 項';
+        });
+      });
+
+      // Step 3
+      const previewMeta = document.getElementById('preview-meta');
+      const previewStage = document.getElementById('preview-stage');
+      const s3Palette = document.getElementById('s3-palette-select');
+      function renderS3Preview() {
+        const p = palettes[state.palette];
+        previewMeta.textContent = chartLabels[state.chart] + ' · ' + styleLabels[state.style];
+        const fillMain = state.style === 'gradient' ? 'url(#s3DynGrad)' : (state.style === 'outline' ? '#E0F2FE' : p.c1);
+        const fillAlt = state.style === 'outline' ? '#D1FAE5' : p.c2;
+        const strokeAttr = state.style === 'outline' ? `stroke="${p.c3}" stroke-width="2.5"` : '';
+        let shapes = '';
+        if (state.chart === 'line' || state.chart === 'area') {
+          const areaPath = state.chart === 'area' ? `<path d="M24,116 L96,76 L176,94 L256,36 L256,136 L24,136 Z" fill="${p.c1}" opacity="0.25"/>` : '';
+          shapes = `${areaPath}<polyline points="24,116 96,76 176,94 256,36" fill="none" stroke="${p.c3}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="116" r="6" fill="${p.c1}"/><circle cx="96" cy="76" r="6" fill="${p.c2}"/><circle cx="176" cy="94" r="6" fill="${p.c1}"/><circle cx="256" cy="36" r="6" fill="${p.c2}"/>`;
+        } else if (state.chart === 'pie' || state.chart === 'donut') {
+          const hole = state.chart === 'donut' ? `<circle cx="140" cy="80" r="28" fill="#FFFFFF"/>` : '';
+          shapes = `<circle cx="140" cy="80" r="56" fill="${p.c1}" ${strokeAttr}/><path d="M140,80 L140,24 A56,56 0 0,1 196,80 Z" fill="${p.c2}" ${strokeAttr}/><path d="M140,80 L196,80 A56,56 0 0,1 140,136 Z" fill="${p.c3}" ${strokeAttr}/>${hole}`;
+        } else if (state.chart === 'hbar') {
+          shapes = `<rect x="24" y="18" width="210" height="24" rx="6" fill="${fillMain}" ${strokeAttr}/><rect x="24" y="52" width="160" height="24" rx="6" fill="${fillAlt}" ${strokeAttr}/><rect x="24" y="86" width="125" height="24" rx="6" fill="${fillMain}" ${strokeAttr}/><rect x="24" y="120" width="185" height="24" rx="6" fill="${fillAlt}" ${strokeAttr}/>`;
+        } else if (state.chart === 'radar') {
+          shapes = `<polygon points="140,22 200,62 178,128 102,128 80,62" fill="none" stroke="#BAE6FD" stroke-width="1.5"/><polygon points="140,36 188,68 166,116 112,110 96,68" fill="${p.c1}" fill-opacity="0.35" stroke="${p.c3}" stroke-width="2.5"/>`;
+        } else if (state.chart === 'scatter') {
+          shapes = `<circle cx="52" cy="110" r="9" fill="${p.c1}"/><circle cx="96" cy="72" r="11" fill="${p.c2}"/><circle cx="140" cy="96" r="8" fill="${p.c3}"/><circle cx="188" cy="48" r="12" fill="${p.c1}"/><circle cx="228" cy="64" r="9" fill="${p.c2}"/>`;
+        } else if (state.chart === 'funnel') {
+          shapes = `<rect x="36" y="20" width="208" height="24" rx="6" fill="${fillMain}" ${strokeAttr}/><rect x="64" y="54" width="152" height="24" rx="6" fill="${fillAlt}" ${strokeAttr}/><rect x="92" y="88" width="96" height="24" rx="6" fill="${fillMain}" ${strokeAttr}/><rect x="116" y="122" width="48" height="24" rx="6" fill="${fillAlt}" ${strokeAttr}/>`;
+        } else {
+          shapes = `<rect x="28" y="24" width="40" height="110" rx="8" fill="${fillMain}" ${strokeAttr}/><rect x="88" y="52" width="40" height="82" rx="8" fill="${fillMain}" ${strokeAttr}/><rect x="148" y="72" width="40" height="62" rx="8" fill="${fillAlt}" ${strokeAttr}/><rect x="208" y="38" width="40" height="96" rx="8" fill="${fillMain}" ${strokeAttr}/>`;
+        }
+        previewStage.innerHTML = `<svg viewBox="0 0 280 160" class="w-full h-full"><defs><linearGradient id="s3DynGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.c1}"/><stop offset="100%" stop-color="${p.c3}"/></linearGradient></defs>${shapes}</svg>`;
+      }
+
+      document.querySelectorAll('.chart-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chart = btn.getAttribute('data-chart');
+          document.querySelectorAll('.chart-type-btn').forEach(b => {
+            b.className = b === btn
+              ? 'chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full bg-gradient-to-r from-aqua-soft to-mint-soft text-light-on-surface border-2 border-transparent transition-colors duration-state-change ease-state-change'
+              : 'chart-type-btn inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-md rounded-full grad-border-white text-light-on-surface hover:bg-aqua-tint transition-colors duration-state-change ease-state-change';
+          });
+          renderS3Preview();
+        });
+      });
+
+      document.querySelectorAll('.style-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.style = card.getAttribute('data-style');
+          document.querySelectorAll('.style-card').forEach(c => {
+            c.className = c === card
+              ? 'style-card p-gutter-md rounded-xl bg-gradient-to-r from-aqua-soft to-mint-soft border-2 border-transparent flex flex-col gap-gutter-sm text-left transition-colors duration-state-change ease-state-change'
+              : 'style-card p-gutter-md rounded-xl grad-border-white flex flex-col gap-gutter-sm text-left hover:bg-aqua-tint/30 transition-colors duration-state-change ease-state-change';
+          });
+          renderS3Preview();
+        });
+      });
+
+      s3Palette.addEventListener('change', (e) => {
+        state.palette = e.target.value;
+        const p = palettes[state.palette];
+        document.getElementById('swatch-1').style.backgroundColor = p.c1;
+        document.getElementById('swatch-2').style.backgroundColor = p.c2;
+        document.getElementById('swatch-3').style.backgroundColor = p.c3;
+        document.getElementById('advice-chart').textContent = p.chart;
+        document.getElementById('advice-style').textContent = p.style;
+        renderS3Preview();
+      });
+
+      // Step 4
+      const titleInput = document.getElementById('title-input');
+      const unitInput = document.getElementById('unit-input');
+      const liveTitle = document.getElementById('live-title');
+      const liveMeta = document.getElementById('live-meta');
+      const liveChart = document.getElementById('live-chart');
+      const statMax = document.getElementById('stat-max');
+      const statAvg = document.getElementById('stat-avg');
+      const statTop = document.getElementById('stat-top');
+      const s4Type = document.getElementById('s4-chart-type-select');
+      const s4Palette = document.getElementById('s4-palette-select');
+      const labelInputs = Array.from(document.querySelectorAll('.data-label'));
+      const valInputs = Array.from(document.querySelectorAll('.data-val'));
+      const toast = document.getElementById('action-toast');
+      const dlMenuBtn = document.getElementById('btn-download-menu');
+      const dlPopover = document.getElementById('download-popover');
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.hidden = false;
+        setTimeout(() => { toast.hidden = true; }, 2000);
+      }
+
+      function renderS4Chart() {
+        const data = labelInputs.map((el, i) => ({ label: el.value || '項目', val: Math.max(0, Number(valInputs[i].value) || 0) }));
+        const unit = unitInput.value.trim() || '人';
+        const chartType = s4Type.value;
+        const p = palettes[s4Palette.value] || palettes['aqua-mint'];
+        const colors = [p.c1, p.c3, p.c2, p.c4];
+
+        liveTitle.textContent = titleInput.value || '圖表標題';
+        liveMeta.textContent = `${chartLabels[chartType]} · 單位：${unit}`;
+
+        const maxVal = Math.max(1, ...data.map(d => d.val));
+        const avgVal = Math.round(data.reduce((s, d) => s + d.val, 0) / data.length);
+        const topItem = data.reduce((best, cur) => (cur.val > best.val ? cur : best), data[0]);
+        statMax.textContent = `${maxVal.toLocaleString()} ${unit}`;
+        statAvg.textContent = `${avgVal.toLocaleString()} ${unit}`;
+        statTop.textContent = `${topItem.label}居冠`;
+
+        const xs = [114, 252, 390, 528];
+        if (chartType === 'bar') {
+          const bars = data.map((d, i) => {
+            const h = Math.max(18, Math.round((d.val / maxVal) * 172));
+            const y = 218 - h;
+            const fill = i === 2 ? 'url(#s4MintGrad)' : 'url(#s4AquaGrad)';
+            return `<rect x="${xs[i] - 38}" y="${y}" width="76" height="${h}" rx="10" fill="${fill}"/>
+              <text x="${xs[i]}" y="${y - 12}" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">${d.val.toLocaleString()}</text>
+              <text x="${xs[i]}" y="244" text-anchor="middle" fill="#334155" font-size="14">${d.label}</text>`;
+          }).join('');
+          liveChart.innerHTML = `<svg viewBox="0 0 640 260" class="w-full h-full">
+            <defs>
+              <linearGradient id="s4AquaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.c1}"/><stop offset="100%" stop-color="${p.c3}"/></linearGradient>
+              <linearGradient id="s4MintGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${p.c2}"/><stop offset="100%" stop-color="${p.c4}"/></linearGradient>
+            </defs>
+            <line x1="36" y1="44" x2="604" y2="44" stroke="#BAE6FD" stroke-dasharray="4 4" stroke-width="1"/>
+            <line x1="36" y1="102" x2="604" y2="102" stroke="#BAE6FD" stroke-dasharray="4 4" stroke-width="1"/>
+            <line x1="36" y1="160" x2="604" y2="160" stroke="#BAE6FD" stroke-dasharray="4 4" stroke-width="1"/>
+            <line x1="36" y1="218" x2="604" y2="218" stroke="#BAE6FD" stroke-width="1.5"/>
+            ${bars}</svg>`;
+        } else if (chartType === 'hbar') {
+          const rows = data.map((d, i) => {
+            const w = Math.max(24, Math.round((d.val / maxVal) * 380));
+            const y = 34 + i * 52;
+            const fill = i === 2 ? p.c2 : p.c1;
+            return `<text x="95" y="${y + 22}" text-anchor="end" fill="#334155" font-size="14">${d.label}</text>
+              <rect x="110" y="${y}" width="${w}" height="32" rx="8" fill="${fill}"/>
+              <text x="${122 + w}" y="${y + 22}" fill="#0F172A" font-size="14" font-weight="700">${d.val.toLocaleString()}</text>`;
+          }).join('');
+          liveChart.innerHTML = `<svg viewBox="0 0 640 260" class="w-full h-full">${rows}</svg>`;
+        } else if (chartType === 'line' || chartType === 'area') {
+          const pts = data.map((d, i) => `${xs[i]},${212 - Math.round((d.val / maxVal) * 160)}`);
+          const areaPath = chartType === 'area' ? `<polygon points="${xs[0]},218 ${pts.join(' ')} ${xs[3]},218" fill="${p.c1}" opacity="0.22"/>` : '';
+          const dots = data.map((d, i) => {
+            const y = 212 - Math.round((d.val / maxVal) * 160);
+            return `<circle cx="${xs[i]}" cy="${y}" r="7" fill="${p.c3}" stroke="#FFFFFF" stroke-width="2.5"/>
+              <text x="${xs[i]}" y="${y - 14}" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="700">${d.val.toLocaleString()}</text>
+              <text x="${xs[i]}" y="244" text-anchor="middle" fill="#334155" font-size="14">${d.label}</text>`;
+          }).join('');
+          liveChart.innerHTML = `<svg viewBox="0 0 640 260" class="w-full h-full"><line x1="36" y1="218" x2="604" y2="218" stroke="#BAE6FD" stroke-width="1.5"/>${areaPath}<polyline fill="none" stroke="${p.c1}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/>${dots}</svg>`;
+        } else {
+          const total = Math.max(1, data.reduce((s, d) => s + d.val, 0));
+          const r = 74;
+          const circ = 2 * Math.PI * r;
+          let offset = 0;
+          const slices = data.map((d, i) => {
+            const len = (d.val / total) * circ;
+            const seg = `<circle cx="200" cy="130" r="${r}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="44" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 200 130)"/>`;
+            offset += len;
+            return seg;
+          }).join('');
+          const hole = chartType === 'donut' ? `<circle cx="200" cy="130" r="46" fill="#FFFFFF"/>` : '';
+          const legend = data.map((d, i) => `<circle cx="350" cy="${68 + i * 38}" r="7" fill="${colors[i % colors.length]}"/><text x="368" y="${73 + i * 38}" fill="#0F172A" font-size="15" font-weight="600">${d.label}：${d.val.toLocaleString()} ${unit}</text>`).join('');
+          liveChart.innerHTML = `<svg viewBox="0 0 640 260" class="w-full h-full">${slices}${hole}${legend}</svg>`;
+        }
+      }
+
+      [titleInput, unitInput, s4Type, s4Palette, ...labelInputs, ...valInputs].forEach(el => {
+        el.addEventListener('input', renderS4Chart);
+        el.addEventListener('change', renderS4Chart);
+      });
+
+      document.getElementById('ai-apply-btn').addEventListener('click', () => {
+        const q = document.getElementById('ai-prompt-input').value.trim();
+        if (q.includes('圓餅')) s4Type.value = 'pie';
+        else if (q.includes('折線')) s4Type.value = 'line';
+        else if (q.includes('橫條')) s4Type.value = 'hbar';
+        else if (q.includes('面積')) s4Type.value = 'area';
+        else if (q.includes('薄荷')) s4Palette.value = 'fresh-mint';
+        renderS4Chart();
+        showToast(q ? '已套用 AI 調整指令' : '已更新圖表');
+      });
+
+      document.getElementById('btn-save').addEventListener('click', () => showToast('已儲存至專案'));
+      document.getElementById('btn-copy').addEventListener('click', () => showToast('已複製圖表'));
+      dlMenuBtn.addEventListener('click', () => { dlPopover.hidden = !dlPopover.hidden; });
+      document.querySelectorAll('.dl-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          dlPopover.hidden = true;
+          showToast('已準備下載：' + opt.getAttribute('data-fmt'));
+        });
+      });
+
+      renderS3Preview();
+      renderS4Chart();
+    })();
+  </script>
+
+
+</body></html>
