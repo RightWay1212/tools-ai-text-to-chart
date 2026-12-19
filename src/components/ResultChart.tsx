@@ -8,6 +8,8 @@ import {
   Cell,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -22,6 +24,7 @@ const TEXT_COLOR = 'var(--color-light-on-surface-variant)'
 const WHITE = 'var(--color-light-surface)'
 const TICK = { fill: TEXT_COLOR, fontSize: 12 }
 const HBAR_LABEL_MAX = 8
+const PIE_LABEL_MAX = 8
 
 // 數值軸一律涵蓋 0，負值照實顯示。
 const zeroDomain: [(n: number) => number, (n: number) => number] = [
@@ -74,6 +77,25 @@ export default function ResultChart({ kind, data, unit, colors, style, uid }: Re
     style === 'outline' ? colors[i % colors.length] : undefined
 
   const cells = data.map((_, i) => <Cell key={i} fill={fillFor(i)} stroke={strokeFor(i)} />)
+
+  // 標籤以 SVG 文字節點渲染（React 會跳脫內容），不使用 innerHTML。
+  const renderPieLabel = (p: unknown) => {
+    const q = p as { x?: number; y?: number; textAnchor?: string; index?: number }
+    const d = data[q.index ?? -1]
+    if (!d) return null
+    return (
+      <text
+        x={q.x}
+        y={q.y}
+        textAnchor={(q.textAnchor ?? 'middle') as 'start' | 'middle' | 'end'}
+        dominantBaseline='central'
+        fill={TEXT_COLOR}
+        fontSize={12}
+      >
+        {truncate(d.label, PIE_LABEL_MAX)} {formatStat(d.value)}
+      </text>
+    )
+  }
 
   let chart
   if (kind === 'hbar') {
@@ -153,6 +175,38 @@ export default function ResultChart({ kind, data, unit, colors, style, uid }: Re
           isAnimationActive={false}
         />
       </AreaChart>
+    )
+  } else if (kind === 'pie' || kind === 'donut') {
+    // data 已由呼叫端以 pieData 過濾，只含正值。
+    const pieCells = data.map((_, i) => (
+      <Cell
+        key={i}
+        fill={fillFor(i)}
+        stroke={style === 'outline' ? strokeFor(i) : WHITE}
+        strokeWidth={2}
+      />
+    ))
+    chart = (
+      <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
+        <defs>{barGradients(false)}</defs>
+        <Tooltip
+          formatter={(v, name) => [formatStat(Number(v)) + unit, String(name)]}
+        />
+        <Pie
+          data={data}
+          dataKey='value'
+          nameKey='label'
+          cx='50%'
+          cy='50%'
+          innerRadius={kind === 'donut' ? '55%' : 0}
+          outerRadius='50%'
+          paddingAngle={data.length > 1 ? 2 : 0}
+          label={renderPieLabel}
+          isAnimationActive={false}
+        >
+          {pieCells}
+        </Pie>
+      </PieChart>
     )
   } else {
     chart = (

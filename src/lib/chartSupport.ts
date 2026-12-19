@@ -1,8 +1,8 @@
 // 第 4 步實際能畫出的圖表類型，以及相關提示是否顯示。
-// 3c（圓餅、環圈）完成後擴充 resultChartKind；6b（匯出全部類型）完成後移除 showExportNote。
+// 3c（圓餅、環圈）已完成；6b（匯出全部類型）完成後移除 showExportNote。
 import type { ChartType } from '@/lib/catalog'
 
-export type ResultChartKind = 'bar' | 'hbar' | 'line' | 'area'
+export type ResultChartKind = 'bar' | 'hbar' | 'line' | 'area' | 'pie' | 'donut'
 
 export function resultChartKind(type: ChartType): ResultChartKind | null {
   switch (type) {
@@ -10,6 +10,8 @@ export function resultChartKind(type: ChartType): ResultChartKind | null {
     case 'hbar':
     case 'line':
     case 'area':
+    case 'pie':
+    case 'donut':
       return type
     default:
       return null
@@ -19,7 +21,7 @@ export function resultChartKind(type: ChartType): ResultChartKind | null {
 // 匯出仍只輸出長條圖，所以已支援但不是長條圖的類型要提醒。
 export function showExportNote(type: ChartType): boolean {
   const kind = resultChartKind(type)
-  return kind === 'hbar' || kind === 'line' || kind === 'area'
+  return kind !== null && kind !== 'bar'
 }
 
 // 尚未支援的類型以長條圖顯示，並顯示原有說明。
