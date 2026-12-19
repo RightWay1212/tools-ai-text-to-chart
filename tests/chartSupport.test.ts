@@ -30,11 +30,12 @@ describe('showFallbackNote', () => {
 })
 
 describe('showExportNote', () => {
-  it('長條圖為 false', () => {
+  it('長條圖與橫條圖為 false', () => {
     expect(showExportNote('bar')).toBe(false)
+    expect(showExportNote('hbar')).toBe(false)
   })
-  it('橫條、折線、面積、圓餅、環圈為 true', () => {
-    for (const t of ['hbar', 'line', 'area', 'pie', 'donut'] as const) {
+  it('折線、面積、圓餅、環圈為 true', () => {
+    for (const t of ['line', 'area', 'pie', 'donut'] as const) {
       expect(showExportNote(t)).toBe(true)
     }
   })
