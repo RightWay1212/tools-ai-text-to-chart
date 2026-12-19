@@ -11,10 +11,12 @@ import {
   TITLE_MAX_CHARS,
   UNIT_MAX_CHARS,
   W,
+  barGradientDefs,
   clean,
   esc,
   finite,
   fmt,
+  gradientId,
   truncate,
   type SvgOptions,
   type SvgRow,
@@ -37,6 +39,11 @@ function point(r: number, deg: number): string {
   return `${fmt(CX + r * Math.sin(rad))} ${fmt(CY - r * Math.cos(rad))}`
 }
 
+// 以兩段半圓弧組成的同心圓子路徑，供 evenodd 填色的單一扇形環圈使用。
+function ring(r: number): string {
+  return `M ${fmt(CX - r)} ${CY} A ${r} ${r} 0 1 0 ${fmt(CX + r)} ${CY} A ${r} ${r} 0 1 0 ${fmt(CX - r)} ${CY} Z`
+}
+
 // chartType 為 'donut' 時輸出環圈，其餘輸出圓餅。只畫有限的正值，其餘列略過。
 export function buildPieSvg(title: string, unit: string, rows: SvgRow[], options: SvgOptions): string {
   const colors = options.colors.length > 0 ? options.colors : [FALLBACK_COLOR]
@@ -44,6 +51,7 @@ export function buildPieSvg(title: string, unit: string, rows: SvgRow[], options
   const outline = options.style === 'outline'
   const slices = pieData(rows.map(r => ({ label: r.label, value: finite(r.value) }))).slices
   const n = slices.length
+  const gradient = options.style === 'gradient' && n > 0
   // 先除以最大值再加總，避免極大數值相加溢位成 Infinity。
   const maxV = slices.reduce((m, s) => Math.max(m, s.value), 0)
   const weights = slices.map(s => s.value / maxV)
@@ -55,6 +63,8 @@ export function buildPieSvg(title: string, unit: string, rows: SvgRow[], options
   )
   parts.push(`<title>${esc(truncate(title, TITLE_MAX_CHARS))}</title>`)
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="${BG_COLOR}"/>`)
+  // gradient 風格：每個扇形一個垂直漸層，扇形與圖例色塊共用同一個 id。
+  if (gradient) parts.push(barGradientDefs(n, colors, options.idPrefix, false))
   parts.push(
     `<text x="48" y="32" font-size="20" font-weight="600" fill="${TITLE_COLOR}">${esc(truncate(title, TITLE_MAX_CHARS))}</text>`,
   )
@@ -64,7 +74,8 @@ export function buildPieSvg(title: string, unit: string, rows: SvgRow[], options
     )
   }
 
-  const colorAt = (i: number) => esc(colors[i % colors.length])
+  const colorAt = (i: number) =>
+    gradient ? `url(#${gradientId(options.idPrefix, i)})` : esc(colors[i % colors.length])
 
   if (n === 1) {
     const color = colorAt(0)
@@ -77,6 +88,11 @@ export function buildPieSvg(title: string, unit: string, rows: SvgRow[], options
       )
       parts.push(
         `<circle class="slice-inner" cx="${CX}" cy="${CY}" r="${INNER}" fill="none" stroke="${color}" stroke-width="2"/>`,
+      )
+    } else if (gradient) {
+      // 漸層無法套在粗 stroke 上，改用 evenodd 的外圓加內圓路徑填色。
+      parts.push(
+        `<path class="slice" d="${ring(R)} ${ring(INNER)}" fill-rule="evenodd" fill="${color}"/>`,
       )
     } else {
       parts.push(
@@ -93,7 +109,7 @@ export function buildPieSvg(title: string, unit: string, rows: SvgRow[], options
       const color = colorAt(i)
       const paint = outline
         ? `fill="none" stroke="${color}" stroke-width="2"`
-        : `fill="${color}" stroke="${BG_COLOR}" stroke-width="2"` // flat 與 gradient（退化為單色）
+        : `fill="${color}" stroke="${BG_COLOR}" stroke-width="2"` // flat 為單色，gradient 為 url(#id)
       const d = donut
         ? `M ${point(R, start)} A ${R} ${R} 0 ${large} 1 ${point(R, end)} L ${point(INNER, end)} A ${INNER} ${INNER} 0 ${large} 0 ${point(INNER, start)} Z`
         : `M ${CX} ${CY} L ${point(R, start)} A ${R} ${R} 0 ${large} 1 ${point(R, end)} Z`
