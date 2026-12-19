@@ -4,7 +4,7 @@
 
 ## 開發
 
-使用 Node.js 22，執行 npm install，再執行 npm run dev。npm test、npm run typecheck、npm run build 分別測試。樣式用 Tailwind CSS v4，設計參數在 src/app/globals.css；圖表用 Recharts。
+使用 Node.js 22，執行 npm install，再執行 npm run dev，開啟 http://localhost:3100（避開常用的 3000）。npm test、npm run typecheck、npm run build 分別測試。樣式用 Tailwind CSS v4，設計參數在 src/app/globals.css；圖表用 Recharts。
 
 ## 自動化
 
