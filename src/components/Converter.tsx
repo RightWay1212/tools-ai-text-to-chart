@@ -53,6 +53,8 @@ export default function Converter() {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [switchId, setSwitchId] = useState<string | null>(null)
   const [settings, setSettings] = useState<VisualSettings | null>(null)
+  // 設定是依哪個建議產生的；第一個已選建議換了就重設（#67）。
+  const [settingsFor, setSettingsFor] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -73,6 +75,7 @@ export default function Converter() {
       setSelected(new Set())
       setSwitchId(null)
       setSettings(null)
+      setSettingsFor(null)
       setNotice(null)
       setStep(2)
     } catch {
@@ -108,7 +111,10 @@ export default function Converter() {
         setNotice('找不到所選建議，請回上一步重選')
         return
       }
-      setSettings(prev => prev ?? defaultSettings(first))
+      if (settings === null || settingsFor !== first.id) {
+        setSettings(defaultSettings(first))
+        setSettingsFor(first.id)
+      }
       setNotice(null)
       setStep(3)
       return
