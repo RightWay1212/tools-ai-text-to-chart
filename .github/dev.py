@@ -225,7 +225,7 @@ def main(e, event):
         brief = pathlib.Path('PRODUCT.md').read_text()
         if 'TODO_PRODUCT' in brief:
             return
-        idea = ask('先讀 ROADMAP.md，依核准優先順序和完成紀錄（已關閉的 Issue 視為完成），根據產品方向和程式碼提出下一個可驗收且不重複的任務。'
+        idea = ask('先讀 ROADMAP.md，依核准優先順序和完成紀錄。一個 ROADMAP 項目只有在「已打勾」，或「相關 Issue 都已關閉，且這些 Issue 規格（docs/specs/*.md）裡的後續拆分也都已有關閉的 Issue」時才算完成。未完成的項目優先從其規格的後續拆分挑下一步。根據產品方向和程式碼提出下一個可驗收且不重複的任務。'
                    + SMALL + 'ROADMAP 項目太大時只提出其中第一個可獨立驗收的小步驟，標題註明對應項目。'
                    '回傳 {"title":"標題","body":"理由與驗收條件"}，ROADMAP 已全部完成或無合適任務則回傳 {}。',
                    [brief,gh('issue','list','--state','closed','--limit','50')])
