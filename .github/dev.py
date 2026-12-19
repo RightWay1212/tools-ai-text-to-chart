@@ -55,7 +55,7 @@ def ask_markdown(task, context):
 
 # 每次變更要小，避免逾時或超過輪數而中斷。
 MAX_FILES = 15
-SMALL = '保持小型：預估最多 8 個檔案、約 400 行；超過就縮小本次範圍，其餘列為後續拆分。'
+SMALL = '範圍以能一次驗收的完整功能為準，不要切得太細：預估最多 12 個檔案、約 800 行（測試另計）；超過才縮小本次範圍，其餘列為後續拆分。'
 
 def validate(files, spec):
     if not isinstance(files,dict) or not 1 <= len(files) <= MAX_FILES:

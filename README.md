@@ -14,7 +14,7 @@
 
 一次只開一張 Issue，依 ROADMAP 順序。開 Issue 會觸發 Claude 回覆，同時開多張會一起消耗額度。
 
-AUTO_PLAN 設為 true 時，每關閉一張 Issue（實作 PR 合併會自動關閉）就依 ROADMAP 開下一張，並直接回覆規劃；仍需負責人留言 /spec 與合併兩次 PR。有開放的 Issue 或 PR、輪到〔需維護者〕項目或 ROADMAP 完成時不提案。沒有定時排程，可在 Actions → Development → Run workflow 手動觸發。每次變更限制在約 8 個檔案、400 行，程式上限 15 個檔案，避免逾時中斷。
+AUTO_PLAN 設為 true 時，每關閉一張 Issue（實作 PR 合併會自動關閉）就依 ROADMAP 開下一張，並直接回覆規劃；仍需負責人留言 /spec 與合併兩次 PR。有開放的 Issue 或 PR、輪到〔需維護者〕項目或 ROADMAP 完成時不提案。沒有定時排程，可在 Actions → Development → Run workflow 手動觸發。每次變更以完整功能為準，上限約 12 個檔案、800 行，程式上限 15 個檔案，避免逾時中斷。
 
 ## 測試
 
