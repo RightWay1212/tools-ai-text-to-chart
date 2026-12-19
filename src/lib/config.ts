@@ -13,6 +13,7 @@ export type AppConfig = {
   dailyBudgetUsd: number
   rateLimitPerHour: number
   rateLimitPerDay: number
+  timeoutMs: number
 }
 
 const EFFORTS: readonly Effort[] = ['low', 'medium', 'high']
@@ -48,6 +49,7 @@ export function loadConfig(
     dailyBudgetUsd: parseNumber(env.AI_DAILY_BUDGET_USD, 5, 0, 1000, false),
     rateLimitPerHour: parseNumber(env.AI_RATE_LIMIT_PER_HOUR, 10, 1, 1000, true),
     rateLimitPerDay: parseNumber(env.AI_RATE_LIMIT_PER_DAY, 30, 1, 10000, true),
+    timeoutMs: parseNumber(env.AI_TIMEOUT_MS, 60000, 5000, 120000, true),
   }
 }
 

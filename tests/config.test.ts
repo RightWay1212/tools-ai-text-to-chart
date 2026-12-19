@@ -12,6 +12,7 @@ describe('loadConfig', () => {
       dailyBudgetUsd: 5,
       rateLimitPerHour: 10,
       rateLimitPerDay: 30,
+      timeoutMs: 60000,
     })
   })
 
