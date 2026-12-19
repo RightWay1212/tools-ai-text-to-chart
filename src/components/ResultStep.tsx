@@ -9,7 +9,8 @@ import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
 import { TITLE_MAX, UNIT_MAX, clampChars, normalizeTitle, normalizeUnit } from '@/lib/edit'
 import { toEditRows } from '@/lib/rows'
-import { buildCsv, csvFilename } from '@/lib/exportCsv'
+import { buildCsv, csvFilename, svgFilename } from '@/lib/exportCsv'
+import { buildSvg } from '@/lib/exportSvg'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -48,19 +49,19 @@ export default function ResultStep(props: {
   const stats = chartStats(data)
   const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${title}`
 
-  const onDownload = () => {
+  // CSV 與 SVG 共用；錯誤訊息一致，成功則清除。
+  const triggerDownload = (content: string, mime: string, filename: string) => {
     try {
       if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
         setDownloadError('瀏覽器不支援下載')
         return
       }
-      const csv = buildCsv(title, unit, data)
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      const url = URL.createObjectURL(new Blob([content], { type: mime }))
       // 延後釋放，避免部分瀏覽器在下載開始前 URL 就失效。
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       const a = document.createElement('a')
       a.href = url
-      a.download = csvFilename(title)
+      a.download = filename
       document.body.appendChild(a)
       try {
         a.click()
@@ -72,6 +73,15 @@ export default function ResultStep(props: {
       setDownloadError(`下載失敗：${e instanceof Error ? e.message : '未知原因'}`)
     }
   }
+
+  const onDownloadCsv = () =>
+    triggerDownload(buildCsv(title, unit, data), 'text/csv;charset=utf-8', csvFilename(title))
+  const onDownloadSvg = () =>
+    triggerDownload(
+      buildSvg(title, unit, data, { colors, style: settings.style }),
+      'image/svg+xml;charset=utf-8',
+      svgFilename(title),
+    )
 
   const fillFor = (i: number): string => {
     const k = i % colors.length
@@ -218,11 +228,19 @@ export default function ResultStep(props: {
           )}
           <button
             type='button'
-            onClick={onDownload}
+            onClick={onDownloadCsv}
             disabled={data.length === 0}
             className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
           >
             下載 CSV
+          </button>
+          <button
+            type='button'
+            onClick={onDownloadSvg}
+            disabled={data.length === 0}
+            className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
+          >
+            下載 SVG
           </button>
         </div>
       </div>

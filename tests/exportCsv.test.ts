@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCsv, csvFilename } from '../src/lib/exportCsv'
+import { buildCsv, csvFilename, svgFilename } from '../src/lib/exportCsv'
 
 const BOM = '\uFEFF'
 const body = (s: string) => s.slice(1).split('\r\n')
@@ -102,5 +102,28 @@ describe('csvFilename', () => {
 
   it('一律以 .csv 結尾', () => {
     expect(csvFilename('x.csv')).toBe('x.csv.csv')
+  })
+})
+
+describe('svgFilename', () => {
+  it('一般標題', () => {
+    expect(svgFilename('月營收')).toBe('月營收.svg')
+  })
+
+  it('空字串與只含不安全字元使用預設名稱', () => {
+    expect(svgFilename('')).toBe('圖表數據.svg')
+    expect(svgFilename('///')).toBe('圖表數據.svg')
+    expect(svgFilename('  ')).toBe('圖表數據.svg')
+  })
+
+  it('以 code point 截到 40 字', () => {
+    const name = svgFilename('😀'.repeat(50))
+    expect(name).toBe('😀'.repeat(40) + '.svg')
+    expect(Array.from(name.slice(0, -4))).toHaveLength(40)
+  })
+
+  it('去掉結尾句點與空白', () => {
+    expect(svgFilename('報表. . ')).toBe('報表.svg')
+    expect(svgFilename('...')).toBe('圖表數據.svg')
   })
 })

@@ -19,7 +19,8 @@ export function buildCsv(_title: string, unit: string, rows: CsvRow[]): string {
   return BOM + lines.join(EOL) + EOL
 }
 
-export function csvFilename(title: string): string {
+// 清理標題為安全的檔名（不含副檔名）；清理後為空時使用預設名稱。
+export function safeBaseName(title: string): string {
   const cleaned = Array.from(title)
     .filter(ch => {
       const c = ch.codePointAt(0) ?? 0
@@ -29,5 +30,13 @@ export function csvFilename(title: string): string {
     .trim()
   const cut = Array.from(cleaned).slice(0, NAME_MAX).join('').trim()
   const name = cut.replace(/[. ]+$/, '')
-  return `${name === '' ? FALLBACK_NAME : name}.csv`
+  return name === '' ? FALLBACK_NAME : name
+}
+
+export function csvFilename(title: string): string {
+  return `${safeBaseName(title)}.csv`
+}
+
+export function svgFilename(title: string): string {
+  return `${safeBaseName(title)}.svg`
 }
