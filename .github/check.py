@@ -17,7 +17,7 @@ def fake(*args):
         return 'https://github.com/a/b/issues/2'
     return '{"state":"OPEN"}' if args[:2] == ('issue','view') else ''
 
-with tempfile.TemporaryDirectory() as d, patch.object(dev,'gh',side_effect=fake) as gh, patch.object(dev,'run') as run, patch.object(dev,'ask',return_value=dict(reply='ok',body='ok',files={'src/a.py':'ok'},review='ok',summary='ok',findings=[],title='ok')):
+with tempfile.TemporaryDirectory() as d, patch.object(dev,'gh',side_effect=fake) as gh, patch.object(dev,'run') as run, patch.object(dev,'ask_markdown',return_value='# spec\n'), patch.object(dev,'ask',return_value=dict(reply='ok',body='ok',files={'src/a.py':'ok'},review='ok',summary='ok',findings=[],title='ok')):
     os.chdir(d)
     os.environ['GITHUB_REPOSITORY']='a/b'
     e=dict(repository=dict(default_branch='main'),issue=dict(number=1,state='open'))
@@ -48,6 +48,26 @@ print('Checks passed')
 # Claude 回傳的 JSON 字串內含未跳脫的換行或 Tab 時，ask() 仍須能解析。
 with patch.dict(os.environ, CLAUDE_CODE_OAUTH_TOKEN='x'), patch.object(dev,'run',return_value='{"files":{"src/a.ts":"a\tb\nc"}}'):
     assert dev.ask('task', {})['files']['src/a.ts'] == 'a\tb\nc'
+# 解析失敗時重問一次；第二次仍失敗才中止。容忍圍欄與前後說明文字。
+with patch.dict(os.environ, CLAUDE_CODE_OAUTH_TOKEN='x'), patch.object(dev,'run',side_effect=['{"body":"截斷','說明：\n```json\n{"body":"ok"}\n```']) as run:
+    assert dev.ask('task', {}) == {'body':'ok'}
+    assert run.call_count == 2 and '無法解析' in run.call_args.kwargs['input']
+with patch.dict(os.environ, CLAUDE_CODE_OAUTH_TOKEN='x'), patch.object(dev,'run',return_value='{"body":"x'):
+    try:
+        dev.ask('task', {})
+    except ValueError as exc:
+        assert 'not valid JSON' in str(exc)
+    else:
+        raise AssertionError('must stop after retries')
+with patch.dict(os.environ, CLAUDE_CODE_OAUTH_TOKEN='x'), patch.object(dev,'run',return_value='```markdown\n# 規格\n內容 "引號" \\ 反斜線\n```'):
+    assert dev.ask_markdown('task', {}) == '# 規格\n內容 "引號" \\ 反斜線\n'
+with patch.dict(os.environ, CLAUDE_CODE_OAUTH_TOKEN='x'), patch.object(dev,'run',return_value='好的，以下是規格'):
+    try:
+        dev.ask_markdown('task', {})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('spec must start with heading')
 print('Lenient JSON checks passed')
 
 # Restore the checkout after the temporary directory used by the smoke test.
