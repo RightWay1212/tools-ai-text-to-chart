@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCsv, csvFilename, svgFilename } from '../src/lib/exportCsv'
+import { buildCsv, csvFilename, pngFilename, svgFilename } from '../src/lib/exportCsv'
 
 const BOM = '\uFEFF'
 const body = (s: string) => s.slice(1).split('\r\n')
@@ -125,5 +125,26 @@ describe('svgFilename', () => {
   it('去掉結尾句點與空白', () => {
     expect(svgFilename('報表. . ')).toBe('報表.svg')
     expect(svgFilename('...')).toBe('圖表數據.svg')
+  })
+})
+
+describe('pngFilename', () => {
+  it('一般標題', () => {
+    expect(pngFilename('銷售')).toBe('銷售.png')
+  })
+
+  it('空標題使用預設名稱', () => {
+    expect(pngFilename('')).toBe('圖表數據.png')
+  })
+
+  it('移除不合法字元且副檔名為 .png', () => {
+    const name = pngFilename('a/b:c')
+    expect(name).toBe('abc.png')
+    expect(/[\\/:*?"<>|]/.test(name)).toBe(false)
+  })
+
+  it('長標題截斷後仍以 .png 結尾', () => {
+    const name = pngFilename('😀'.repeat(50))
+    expect(name).toBe('😀'.repeat(40) + '.png')
   })
 })

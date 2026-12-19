@@ -9,8 +9,10 @@ import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
 import { TITLE_MAX, UNIT_MAX, clampChars, normalizeTitle, normalizeUnit } from '@/lib/edit'
 import { toEditRows } from '@/lib/rows'
-import { buildCsv, csvFilename, svgFilename } from '@/lib/exportCsv'
+import { buildCsv, csvFilename, pngFilename, svgFilename } from '@/lib/exportCsv'
 import { buildSvg } from '@/lib/exportSvg'
+import { PNG_SCALE, pngErrorMessage } from '@/lib/exportPng'
+import { PngError, svgToPngBlob } from '@/lib/rasterizeSvg'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -40,6 +42,7 @@ export default function ResultStep(props: {
   const colors = palette.colors
   const [rows, setRows] = useState(() => toEditRows(suggestion.data))
   const [downloadError, setDownloadError] = useState('')
+  const [pngBusy, setPngBusy] = useState(false)
   const idCounter = useRef(rows.length)
   const nextId = () => {
     idCounter.current += 1
@@ -49,14 +52,14 @@ export default function ResultStep(props: {
   const stats = chartStats(data)
   const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${title}`
 
-  // CSV 與 SVG 共用；錯誤訊息一致，成功則清除。
-  const triggerDownload = (content: string, mime: string, filename: string) => {
+  // CSV、SVG、PNG 共用；錯誤訊息一致，成功則清除。
+  const triggerDownload = (blob: Blob, filename: string) => {
     try {
       if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
         setDownloadError('瀏覽器不支援下載')
         return
       }
-      const url = URL.createObjectURL(new Blob([content], { type: mime }))
+      const url = URL.createObjectURL(blob)
       // 延後釋放，避免部分瀏覽器在下載開始前 URL 就失效。
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       const a = document.createElement('a')
@@ -75,13 +78,38 @@ export default function ResultStep(props: {
   }
 
   const onDownloadCsv = () =>
-    triggerDownload(buildCsv(title, unit, data), 'text/csv;charset=utf-8', csvFilename(title))
+    triggerDownload(
+      new Blob([buildCsv(title, unit, data)], { type: 'text/csv;charset=utf-8' }),
+      csvFilename(title),
+    )
   const onDownloadSvg = () =>
     triggerDownload(
-      buildSvg(title, unit, data, { colors, style: settings.style }),
-      'image/svg+xml;charset=utf-8',
+      new Blob([buildSvg(title, unit, data, { colors, style: settings.style })], {
+        type: 'image/svg+xml;charset=utf-8',
+      }),
       svgFilename(title),
     )
+  const onDownloadPng = async () => {
+    if (pngBusy) return
+    if (data.length === 0) {
+      setDownloadError(pngErrorMessage('empty'))
+      return
+    }
+    setPngBusy(true)
+    try {
+      const svg = buildSvg(title, unit, data, { colors, style: settings.style })
+      const blob = await svgToPngBlob(svg, 640, 400, PNG_SCALE)
+      triggerDownload(blob, pngFilename(title))
+    } catch (e) {
+      setDownloadError(
+        e instanceof PngError
+          ? pngErrorMessage(e.code, e.message)
+          : pngErrorMessage('unknown', e instanceof Error ? e.message : undefined),
+      )
+    } finally {
+      setPngBusy(false)
+    }
+  }
 
   const fillFor = (i: number): string => {
     const k = i % colors.length
@@ -241,6 +269,14 @@ export default function ResultStep(props: {
             className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
           >
             下載 SVG
+          </button>
+          <button
+            type='button'
+            onClick={onDownloadPng}
+            disabled={data.length === 0 || pngBusy}
+            className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
+          >
+            下載 PNG
           </button>
         </div>
       </div>

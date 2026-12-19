@@ -40,3 +40,7 @@ export function csvFilename(title: string): string {
 export function svgFilename(title: string): string {
   return `${safeBaseName(title)}.svg`
 }
+
+export function pngFilename(title: string): string {
+  return `${safeBaseName(title)}.png`
+}
