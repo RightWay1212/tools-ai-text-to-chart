@@ -9,6 +9,7 @@ import type { VisualSettings } from '@/lib/settings'
 import { chartStats, formatStat } from '@/lib/stats'
 import { TITLE_MAX, UNIT_MAX, clampChars, normalizeTitle, normalizeUnit } from '@/lib/edit'
 import { toEditRows } from '@/lib/rows'
+import { buildCsv, csvFilename } from '@/lib/exportCsv'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -37,6 +38,7 @@ export default function ResultStep(props: {
   const palette = PALETTES.find(p => p.id === settings.palette) ?? PALETTES[0]
   const colors = palette.colors
   const [rows, setRows] = useState(() => toEditRows(suggestion.data))
+  const [downloadError, setDownloadError] = useState('')
   const idCounter = useRef(rows.length)
   const nextId = () => {
     idCounter.current += 1
@@ -45,6 +47,31 @@ export default function ResultStep(props: {
   const data = rows.map(({ label, value }) => ({ label, value }))
   const stats = chartStats(data)
   const ariaLabel = `${chartLabel('bar')}，配色：${palette.label}，標題：${title}`
+
+  const onDownload = () => {
+    try {
+      if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        setDownloadError('瀏覽器不支援下載')
+        return
+      }
+      const csv = buildCsv(title, unit, data)
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      // 延後釋放，避免部分瀏覽器在下載開始前 URL 就失效。
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = csvFilename(title)
+      document.body.appendChild(a)
+      try {
+        a.click()
+      } finally {
+        a.remove()
+      }
+      setDownloadError('')
+    } catch (e) {
+      setDownloadError(`下載失敗：${e instanceof Error ? e.message : '未知原因'}`)
+    }
+  }
 
   const fillFor = (i: number): string => {
     const k = i % colors.length
@@ -183,6 +210,21 @@ export default function ResultStep(props: {
         <button type='button' onClick={onBack} className={secondaryBtn}>
           上一步
         </button>
+        <div className='flex min-w-0 flex-wrap items-center gap-gutter-md'>
+          {downloadError !== '' && (
+            <p role='alert' className='min-w-0 break-words text-label-sm text-light-on-surface-variant'>
+              {downloadError}
+            </p>
+          )}
+          <button
+            type='button'
+            onClick={onDownload}
+            disabled={data.length === 0}
+            className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
+          >
+            下載 CSV
+          </button>
+        </div>
       </div>
     </main>
   )
