@@ -3,10 +3,12 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { STEPS, chartLabel } from '@/lib/catalog'
-import { analyzeText, type AnalysisResult, type Segment } from '@/lib/analysis'
+import { analyzeText, type AnalysisResult, type Segment, type Suggestion } from '@/lib/analysis'
 import { MAX_TEXT_LENGTH, SAMPLE_TEXT, canAnalyze, countChars } from '@/lib/text'
+import { defaultSettings, type VisualSettings } from '@/lib/settings'
+import SettingsStep from '@/components/SettingsStep'
 
-type StepNo = 1 | 2
+type StepNo = 1 | 2 | 3
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -35,12 +37,23 @@ function renderMarked(seg: Segment): ReactNode[] {
   return nodes
 }
 
+// 依 result.segments 的出現順序，找出第一個已選建議。
+function findFirstSelected(result: AnalysisResult, selected: Set<string>): Suggestion | null {
+  for (const seg of result.segments) {
+    for (const s of seg.suggestions) {
+      if (selected.has(s.id)) return s
+    }
+  }
+  return null
+}
+
 export default function Converter() {
   const [step, setStep] = useState<StepNo>(1)
   const [text, setText] = useState(SAMPLE_TEXT)
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [settings, setSettings] = useState<VisualSettings | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -59,6 +72,7 @@ export default function Converter() {
       setResult(r)
       setActiveId(r.segments[0].id)
       setSelected(new Set())
+      setSettings(null)
       setNotice(null)
       setStep(2)
     } catch {
@@ -86,10 +100,22 @@ export default function Converter() {
     if (n === 1 || (n === 2 && result)) {
       setNotice(null)
       setStep(n)
+      return
+    }
+    if (n === 3 && result && selected.size > 0) {
+      const first = findFirstSelected(result, selected)
+      if (!first) {
+        setNotice('找不到所選建議，請回上一步重選')
+        return
+      }
+      setSettings(prev => prev ?? defaultSettings(first))
+      setNotice(null)
+      setStep(3)
     }
   }
 
   const activeSeg = result ? (result.segments.find(s => s.id === activeId) ?? result.segments[0]) : null
+  const previewSuggestion = result ? findFirstSelected(result, selected) : null
 
   return (
     <div className='mx-auto flex w-full max-w-[1440px] flex-col gap-gutter-xl px-gutter-md py-gutter-lg sm:px-gutter-xl'>
@@ -102,7 +128,10 @@ export default function Converter() {
           <ol className='flex flex-wrap items-center gap-gutter-xs rounded-3xl bg-light-surface-container-lowest p-gutter-xs'>
             {STEPS.map((label, i) => {
               const n = i + 1
-              const enabled = n === 1 || (n === 2 && result !== null)
+              const enabled =
+                n === 1 ||
+                (n === 2 && result !== null) ||
+                (n === 3 && result !== null && selected.size > 0)
               const current = n === step
               return (
                 <li key={label}>
@@ -266,7 +295,7 @@ export default function Converter() {
               <button
                 type='button'
                 disabled={selected.size === 0}
-                onClick={() => setNotice('第 3 步將於後續開放')}
+                onClick={() => goStep(3)}
                 className={primaryBtn}
               >
                 視覺化設定
@@ -279,6 +308,23 @@ export default function Converter() {
             </p>
           )}
         </main>
+      )}
+
+      {step === 3 && result && settings && previewSuggestion && (
+        <>
+          <SettingsStep
+            suggestion={previewSuggestion}
+            settings={settings}
+            onChange={setSettings}
+            onBack={() => goStep(2)}
+            onNext={() => setNotice('第 4 步將於後續開放')}
+          />
+          {notice && (
+            <p role='status' className='rounded-md bg-light-primary-container px-gutter-md py-gutter-sm text-label-sm text-light-on-primary-container'>
+              {notice}
+            </p>
+          )}
+        </>
       )}
     </div>
   )
