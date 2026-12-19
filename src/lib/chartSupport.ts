@@ -18,10 +18,10 @@ export function resultChartKind(type: ChartType): ResultChartKind | null {
   }
 }
 
-// 匯出目前只輸出長條圖與橫條圖，所以已支援但匯出不同的類型（折線、面積、圓餅、環圈）要提醒。
+// 匯出目前輸出長條圖、橫條圖、折線圖與面積圖，所以只有圓餅與環圈（匯出仍是長條圖）要提醒。
 export function showExportNote(type: ChartType): boolean {
   const kind = resultChartKind(type)
-  return kind !== null && kind !== 'bar' && kind !== 'hbar'
+  return kind === 'pie' || kind === 'donut'
 }
 
 // 尚未支援的類型以長條圖顯示，並顯示原有說明。
