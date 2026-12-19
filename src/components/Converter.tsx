@@ -7,8 +7,9 @@ import { analyzeText, type AnalysisResult, type Segment, type Suggestion } from 
 import { MAX_TEXT_LENGTH, SAMPLE_TEXT, canAnalyze, countChars } from '@/lib/text'
 import { defaultSettings, type VisualSettings } from '@/lib/settings'
 import SettingsStep from '@/components/SettingsStep'
+import ResultStep from '@/components/ResultStep'
 
-type StepNo = 1 | 2 | 3
+type StepNo = 1 | 2 | 3 | 4
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -111,6 +112,16 @@ export default function Converter() {
       setSettings(prev => prev ?? defaultSettings(first))
       setNotice(null)
       setStep(3)
+      return
+    }
+    if (n === 4 && result && selected.size > 0 && settings) {
+      const first = findFirstSelected(result, selected)
+      if (!first) {
+        setNotice('找不到所選建議，請回上一步重選')
+        return
+      }
+      setNotice(null)
+      setStep(4)
     }
   }
 
@@ -131,7 +142,8 @@ export default function Converter() {
               const enabled =
                 n === 1 ||
                 (n === 2 && result !== null) ||
-                (n === 3 && result !== null && selected.size > 0)
+                (n === 3 && result !== null && selected.size > 0) ||
+                (n === 4 && result !== null && selected.size > 0 && settings !== null)
               const current = n === step
               return (
                 <li key={label}>
@@ -317,7 +329,7 @@ export default function Converter() {
             settings={settings}
             onChange={setSettings}
             onBack={() => goStep(2)}
-            onNext={() => setNotice('第 4 步將於後續開放')}
+            onNext={() => goStep(4)}
           />
           {notice && (
             <p role='status' className='rounded-md bg-light-primary-container px-gutter-md py-gutter-sm text-label-sm text-light-on-primary-container'>
@@ -325,6 +337,14 @@ export default function Converter() {
             </p>
           )}
         </>
+      )}
+
+      {step === 4 && result && settings && previewSuggestion && (
+        <ResultStep
+          suggestion={previewSuggestion}
+          settings={settings}
+          onBack={() => goStep(3)}
+        />
       )}
     </div>
   )
