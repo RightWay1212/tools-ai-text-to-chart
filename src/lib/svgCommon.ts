@@ -5,6 +5,7 @@ export type SvgOptions = {
   colors: readonly string[]
   style: 'flat' | 'outline' | 'gradient'
   chartType?: ChartType // 省略時視為 'bar'
+  idPrefix?: string // 漸層 id 前綴；同一頁嵌入多份 SVG 時由呼叫端傳入不同值，省略時用預設值
 }
 
 // 獨立 SVG 無法使用 CSS 變數，以下色值對應 src/app/globals.css 的設計參數，調整參數時需同步修改。
@@ -59,4 +60,44 @@ export function finite(n: number): number {
 
 export function fmt(n: number): string {
   return String(Math.round(n * 100) / 100)
+}
+
+export const DEFAULT_GRADIENT_PREFIX = 'svg-grad'
+
+// 淨化漸層 id 前綴：只留 [A-Za-z0-9_-]，其餘換成 '-'；空字串退回預設值；首字元不是字母或底線時補 'g'，確保是合法的 XML id。
+export function safeIdPrefix(s?: string): string {
+  const t = (s ?? '').replace(/[^A-Za-z0-9_-]/g, '-')
+  if (t === '') return DEFAULT_GRADIENT_PREFIX
+  return /^[A-Za-z_]/.test(t) ? t : `g${t}`
+}
+
+export function gradientId(prefix: string | undefined, i: number): string {
+  return `${safeIdPrefix(prefix)}-${i}`
+}
+
+// 單一長條的漸層定義。長條圖由上到下，橫條圖（horizontal）由左到右；使用預設的 objectBoundingBox，與畫面相同。
+export function barGradientDef(id: string, from: string, to: string, horizontal: boolean): string {
+  return (
+    `<linearGradient id="${esc(id)}" x1="0" y1="0" x2="${horizontal ? 1 : 0}" y2="${horizontal ? 0 : 1}">` +
+    `<stop offset="0" stop-color="${esc(from)}"/>` +
+    `<stop offset="1" stop-color="${esc(to)}"/>` +
+    `</linearGradient>`
+  )
+}
+
+// 每個資料列一個漸層：從 colors[k] 到 colors[(k + 2) % len]，k = i % len（對照 ResultChart）。沒有資料列時回傳空字串。
+export function barGradientDefs(
+  count: number,
+  colors: readonly string[],
+  prefix: string | undefined,
+  horizontal: boolean,
+): string {
+  if (count <= 0) return ''
+  const list = colors.length > 0 ? colors : [FALLBACK_COLOR]
+  const defs: string[] = []
+  for (let i = 0; i < count; i++) {
+    const k = i % list.length
+    defs.push(barGradientDef(gradientId(prefix, i), list[k], list[(k + 2) % list.length], horizontal))
+  }
+  return `<defs>\n${defs.join('\n')}\n</defs>`
 }
