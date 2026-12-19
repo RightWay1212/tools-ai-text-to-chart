@@ -13,6 +13,7 @@ import { buildCsv, csvFilename, pngFilename, svgFilename } from '@/lib/exportCsv
 import { buildSvg } from '@/lib/exportSvg'
 import { PNG_SCALE, pngErrorMessage } from '@/lib/exportPng'
 import { PngError, svgToPngBlob } from '@/lib/rasterizeSvg'
+import { copyErrorMessage, copyPngToClipboard, type ClipboardEnv } from '@/lib/copyImage'
 
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary'
@@ -25,6 +26,19 @@ const inputCls =
 
 const AXIS_COLOR = 'var(--color-light-outline-variant)'
 const TEXT_COLOR = 'var(--color-light-on-surface-variant)'
+
+// 每個欄位都先確認全域物件存在，避免在非瀏覽器環境丟出例外。
+const readEnv = (): ClipboardEnv => ({
+  isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : undefined,
+  clipboard:
+    typeof navigator !== 'undefined'
+      ? (navigator.clipboard as unknown as ClipboardEnv['clipboard'])
+      : undefined,
+  ClipboardItem:
+    typeof window !== 'undefined'
+      ? (window.ClipboardItem as unknown as ClipboardEnv['ClipboardItem'])
+      : undefined,
+})
 
 export default function ResultStep(props: {
   suggestion: Suggestion
@@ -43,6 +57,8 @@ export default function ResultStep(props: {
   const [rows, setRows] = useState(() => toEditRows(suggestion.data))
   const [downloadError, setDownloadError] = useState('')
   const [pngBusy, setPngBusy] = useState(false)
+  const [copyBusy, setCopyBusy] = useState(false)
+  const [copyStatus, setCopyStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const idCounter = useRef(rows.length)
   const nextId = () => {
     idCounter.current += 1
@@ -108,6 +124,51 @@ export default function ResultStep(props: {
       )
     } finally {
       setPngBusy(false)
+    }
+  }
+
+  const pngFailText = (e: unknown): string =>
+    e instanceof PngError
+      ? pngErrorMessage(e.code, e.message)
+      : pngErrorMessage('unknown', e instanceof Error ? e.message : undefined)
+
+  const onCopyImage = async () => {
+    if (copyBusy) return
+    if (data.length === 0) {
+      setCopyStatus({ kind: 'error', text: copyErrorMessage('empty') })
+      return
+    }
+    const env = readEnv()
+    setCopyBusy(true)
+    setCopyStatus(null)
+    try {
+      // 注意：svgToPngBlob 與 copyPngToClipboard 之間不得有 await，
+      // 讓 clipboard.write 留在使用者手勢的同步堆疊內（Safari 需求）。
+      const blobPromise = svgToPngBlob(
+        buildSvg(title, unit, data, { colors, style: settings.style }),
+        640,
+        400,
+        PNG_SCALE,
+      )
+      const result = await copyPngToClipboard(env, blobPromise)
+      if (result.ok) {
+        setCopyStatus({ kind: 'ok', text: '已複製圖片' })
+      } else {
+        setCopyStatus({
+          kind: 'error',
+          text:
+            result.code === 'convert'
+              ? pngFailText(result.cause)
+              : copyErrorMessage(result.code, result.detail),
+        })
+      }
+    } catch (e) {
+      setCopyStatus({
+        kind: 'error',
+        text: copyErrorMessage('unknown', e instanceof Error ? e.message : undefined),
+      })
+    } finally {
+      setCopyBusy(false)
     }
   }
 
@@ -254,6 +315,14 @@ export default function ResultStep(props: {
               {downloadError}
             </p>
           )}
+          {copyStatus !== null && (
+            <p
+              role={copyStatus.kind === 'ok' ? 'status' : 'alert'}
+              className='min-w-0 break-words text-label-sm text-light-on-surface-variant'
+            >
+              {copyStatus.text}
+            </p>
+          )}
           <button
             type='button'
             onClick={onDownloadCsv}
@@ -277,6 +346,14 @@ export default function ResultStep(props: {
             className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
           >
             下載 PNG
+          </button>
+          <button
+            type='button'
+            onClick={onCopyImage}
+            disabled={data.length === 0 || copyBusy}
+            className={secondaryBtn + ' disabled:cursor-not-allowed disabled:opacity-50'}
+          >
+            複製圖片
           </button>
         </div>
       </div>
