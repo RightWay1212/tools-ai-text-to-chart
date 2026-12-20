@@ -34,6 +34,7 @@
 **Branch:** fix/67-settings-reset
 **Issue:** #67
 **Files:** `src/components/Converter.tsx`, `src/lib/settings.ts`
+**Closed:** 2026-12-20
 
 ## T5 — 切換建議時保留各自的編輯與設定（ROADMAP 16）
 **Owner:** chang-vv
