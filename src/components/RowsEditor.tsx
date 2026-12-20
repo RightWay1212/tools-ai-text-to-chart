@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { clampChars } from '@/lib/edit'
 import {
   LABEL_MAX,
@@ -22,7 +22,7 @@ const inputCls =
   'w-full min-w-0 rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm text-light-on-surface ' +
   focusRing
 
-type Pending = { kind: 'label' | 'del'; id: number }
+type Pending = { kind: 'label' | 'value' | 'del'; id: number }
 
 export default function RowsEditor(props: {
   rows: EditRow[]
@@ -88,6 +88,21 @@ export default function RowsEditor(props: {
     }
   }
 
+  // Enter 移到下一格：標籤 → 同一列數值 → 下一列標籤；最後一列的數值按 Enter 新增一列。
+  // 輸入法選字中、或數值有錯誤時不移動。
+  const onEnter = (e: KeyboardEvent<HTMLInputElement>, kind: 'label' | 'value', id: number) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+    e.preventDefault()
+    if (kind === 'label') {
+      refs.current.get(`value-${id}`)?.focus()
+      return
+    }
+    if (errors[id]) return
+    const next = rows[rows.findIndex(r => r.id === id) + 1]
+    if (next) refs.current.get(`label-${next.id}`)?.focus()
+    else onAdd()
+  }
+
   const atMax = rows.length >= ROWS_MAX
   const atMin = rows.length <= ROWS_MIN
 
@@ -108,10 +123,14 @@ export default function RowsEditor(props: {
                   aria-label={`第 ${n} 列標籤`}
                   value={labelDrafts[row.id] ?? row.label}
                   onChange={e => onLabel(row.id, e.target.value)}
+                  onKeyDown={e => onEnter(e, 'label', row.id)}
                   onBlur={() => setLabelDrafts(d => omit(d, row.id))}
                   className={inputCls}
                 />
                 <input
+                  ref={el => {
+                    refs.current.set(`value-${row.id}`, el)
+                  }}
                   type='text'
                   inputMode='decimal'
                   aria-label={`第 ${n} 列數值`}
@@ -119,6 +138,7 @@ export default function RowsEditor(props: {
                   aria-describedby={err ? `${uid}-err-${row.id}` : undefined}
                   value={valueDrafts[row.id] ?? String(row.value)}
                   onChange={e => onValue(row.id, e.target.value)}
+                  onKeyDown={e => onEnter(e, 'value', row.id)}
                   onBlur={() => {
                     if (!errors[row.id]) setValueDrafts(d => omit(d, row.id))
                   }}
