@@ -62,3 +62,8 @@
 **Owner:** kiki0518
 **Start:** 2026-12-20
 **Files:** `src/lib/rows.ts`, `tests/rows.test.ts`
+
+## #75 — 功能：環境變數格式錯誤或超出範圍時，啟動時提出警告
+**Owner:** kiki0518
+**Start:** 2026-12-20
+**After:** T1, T2
