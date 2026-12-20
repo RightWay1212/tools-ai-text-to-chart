@@ -57,3 +57,8 @@
 **Branch:** fix/70-rounding
 **Issue:** #70
 **Files:** `src/lib/stats.ts`, `src/lib/svgCommon.ts`, `tests/stats.test.ts`
+
+## #69 — 錯誤：數值欄不接受千分位（1,240）與全形數字
+**Owner:** kiki0518
+**Start:** 2026-12-20
+**Files:** `src/lib/rows.ts`, `tests/rows.test.ts`
