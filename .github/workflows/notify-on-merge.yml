@@ -1,0 +1,37 @@
+# Merge notifications for a demo repository (RightWay1212/tools-ai-text-to-chart): the same job as
+# Impact Map's own .github/workflows/notify-on-merge.yml, but Impact Map's code is checked out from
+# its repository at a pinned tag, so the demo repository holds no impactmap/ folder for the AI to read.
+name: Notify waiting teammates
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write          # a pull request's comments are issue comments
+  pull-requests: write
+
+jobs:
+  notify:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          fetch-depth: 0
+          path: repo
+      - uses: actions/checkout@v4
+        with:
+          repository: NYCU-AI-in-the-loop/Final-Project-group4
+          ref: demo-2026-12-21   # pinned so the demo does not change when main does
+          path: tool
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Comment on the merged pull request
+        working-directory: tool
+        run: python -m impactmap.notify --repo ../repo
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
