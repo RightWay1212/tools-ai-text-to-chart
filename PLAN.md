@@ -85,3 +85,13 @@
 **Owner:** hansliao2015
 **Start:** 2026-12-20
 **Files:** `src/components/RowsEditor.tsx`
+
+## T9 — 數據列支援從試算表貼上多列資料
+**Owner:** kiki0518
+**Start:** 2026-12-24
+**End:** 2026-12-25
+**Branch:** t9
+**After:** #69, #73
+**Files:** `src/components/RowsEditor.tsx`, `src/lib/rows.ts`, `tests/rows.test.ts`
+
+> 讓數據列可以從試算表一次貼上兩欄多列的資料,貼上後自動拆成多列。
