@@ -67,3 +67,4 @@
 **Owner:** kiki0518
 **Start:** 2026-12-20
 **After:** T1, T2
+**Files:** `src/lib/config.ts`, `tests/config.test.ts`
