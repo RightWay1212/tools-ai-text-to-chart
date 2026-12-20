@@ -68,3 +68,13 @@
 **Start:** 2026-12-20
 **After:** T1, T2
 **Files:** `src/lib/config.ts`, `tests/config.test.ts`
+
+## T8 — 瀏覽器本地保存分析、編輯與視覺化設定
+**Owner:** kiki0518
+**Start:** 2026-12-20
+**End:** 2026-12-23
+**Branch:** feat/add-local-save
+**After:** T3, T4, T5
+**Files:** `src/components/Converter.tsx`, `docs/architecture.md`, `docs/decisions.md`, `src/components/ResultStep.tsx`
+
+> 未登入的使用者可將目前的分析、編輯與視覺化設定儲存在瀏覽器中，並能列出、開啟與刪除這些已儲存的設定。
